@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RT-oefenaar</title>
+<meta name="claude:search" content="Oefenpagina voor VFR-radiotelefonie (RT) met zes lessen: start-up, taxi en circuit, vertrek en FIS, aankomst, uitwijken en spoedoproep, CTR kruisen. De verkeersleider spreekt hardop, Whisper herkent je spraak op je eigen apparaat; je zet zelf radio en transponder (met standby en wisselknop), spreekt je call in en de pagina controleert hem. Ziet eruit als een vast radiopaneel boven een gesprekslog met een grote microfoonknop en een instelbaar niveau.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1720);--ink:light-dark(#14202b,#e6edf3);--mut:light-dark(#5b6875,#9aa8b5);--blue:light-dark(#1d5fa8,#5d9be0);--deep:#0b2747;--mag:light-dark(#b8186f,#ff6fb3);--line:light-dark(#d9e1ea,#26343f);--card:light-dark(#f3f6fa,#15212c);--ok:light-dark(#137a3a,#5fd48a);--warn:light-dark(#9a5800,#f0b45a);--bad:light-dark(#c0182f,#ff7a85);--ord:light-dark(#0b6e8a,#6fd0ea);--bh:120px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0}
+button,select,input,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:20px 0 16px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,44px);font-weight:800}
+.top p{margin:6px 0 0;opacity:.9;max-width:50ch}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.pick label{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:4px}
+.pick select{min-height:44px;border-radius:10px;border:0;padding:0 10px;background:#fff;color:#14202b;max-width:100%}
+#go{background:var(--mag);border:0;color:#fff;padding:0 22px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>RT-oefenaar</h1>
+      <p>De verkeersleider praat hardop. Jij zet je radio en transponder, spreekt je call in en krijgt meteen controle.</p>
+    </div>
+    <div class="pick">
+      <label>Les<select id="les">
+        <option value="1">Les 1 – start-up</option>
+        <option value="2">Les 2 – taxi en circuit</option>
+        <option value="3">Les 3 – vertrek en FIS</option>
+        <option value="4">Les 4 – aankomst</option>
+        <option value="5">Les 5 – uitwijken en spoed</option>
+        <option value="6">Les 6 – CTR kruisen</option>
+      </select></label>
+      <label>Oefening<select id="oef"></select></label>
+      <label>Niveau<select id="lvl"><option value="easy">Makkelijk</option><option value="normal" selected>Normaal</option><option value="hard">Moeilijk</option></select></label>
+      <button id="go">Start</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:30;background:var(--deep);color:#e8f1ff;padding:10px 0;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+.unit>span{display:block;font-size:12px;font-weight:600;opacity:.75;margin-bottom:2px}
+.row{display:flex;align-items:center;gap:8px}
+.act{font:800 clamp(30px,5vw,44px)/1 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#7dffb0;min-width:6.2ch;letter-spacing:.02em}
+.act.sq{min-width:4.2ch}
+.sb{font:700 22px/1 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#e8f1ff;background:rgba(255,255,255,.08);border:0;border-bottom:2px solid #5d9be0;border-radius:6px 6px 0 0;padding:6px 8px;width:5.4ch;min-height:40px}
+.sb.sq{width:3.9ch}
+.sb:focus{outline:none;border-bottom-color:#ff6fb3;background:rgba(255,255,255,.15)}
+.sw{min-height:40px;min-width:44px;padding:0 10px;background:#1d5fa8;border:0;color:#fff;font-size:20px;line-height:1}
+.idt{min-height:40px;padding:0 10px;background:transparent;border:1px solid #5d9be0;color:#e8f1ff;font-size:13px}
+.idt.on{background:#7dffb0;color:#0b2747}
+.stb{font-size:11px;opacity:.65}
+.stat{margin-left:auto;display:flex;align-items:center;gap:12px}
+.lamp{display:inline-block;width:12px;height:12px;border-radius:50%;background:#5d7690;margin-right:6px;vertical-align:middle}
+.lamp.on{background:#ff6fb3;box-shadow:0 0 0 4px rgba(255,111,179,.25)}
+.lamp.tx{background:#5fd48a;box-shadow:0 0 0 4px rgba(95,212,138,.25)}
+#status{font-weight:600}
+#cap{font-size:12px;opacity:.7}
+#mic2{width:52px;height:52px;border-radius:50%;border:0;background:#ff6fb3;color:#0b2747;padding:0;display:grid;place-items:center}
+#mic2 svg{width:24px;height:24px}
+#mic2.rec{background:#ff7a85;animation:pulse 1.2s infinite}
+#mic2:disabled{opacity:.35}
+@media(max-width:700px){.stat{margin-left:0}.act{font-size:30px}}
+</style>
+<section class="bar" id="bar" aria-label="Radiopaneel">
+  <div class="wrap">
+    <div class="unit">
+      <span>COM 1 · actief / standby</span>
+      <div class="row">
+        <output class="act" id="comA">118.000</output>
+        <button class="sw" id="comSw" aria-label="Wissel actief en standby" title="Wissel (of Enter in het standby-veld)">⇄</button>
+        <input class="sb" id="comS" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Standby frequentie" value="118.000">
+      </div>
+    </div>
+    <div class="unit">
+      <span>Transponder · actief / standby</span>
+      <div class="row">
+        <output class="act sq" id="sqA">2000</output>
+        <button class="sw" id="sqSw" aria-label="Wissel transpondercode" title="Wissel (of Enter in het standby-veld)">⇄</button>
+        <input class="sb sq" id="sqS" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Standby transpondercode" value="7000">
+        <button class="idt" id="ident">IDENT</button>
+      </div>
+    </div>
+    <div class="stat">
+      <button id="mic2" disabled aria-label="Inspreken"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+      <div><div><span class="lamp" id="lamp"></span><span id="status">Kies een oefening</span></div><div id="cap">Spraak laden…</div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+main.wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"sit turn" "log turn";gap:24px;padding-top:24px;padding-bottom:48px;align-items:start}
+.sit{grid-area:sit}.log{grid-area:log}.turn{grid-area:turn;position:sticky;top:calc(var(--bh) + 14px)}
+@media(max-width:900px){main.wrap{grid-template-columns:1fr;grid-template-areas:"sit" "turn" "log"}.turn{position:static}}
+h2{font-size:20px;font-weight:800;margin-bottom:10px}
+.sit p{margin:0}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.turn{background:var(--card);border-radius:16px;padding:20px;border-top:6px solid var(--mag)}
+#lbl{font-size:26px;font-weight:800}
+#tip{color:var(--mut);margin:6px 0 16px}
+.microw{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--mag);color:#fff;padding:0;display:grid;place-items:center;flex:none}
+#mic svg{width:40px;height:40px}
+#mic.rec{background:var(--bad);animation:pulse 1.2s infinite}
+#mic:disabled{opacity:.4;cursor:default}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(192,24,47,.5)}100%{box-shadow:0 0 0 18px rgba(192,24,47,0)}}
+#miclbl{font-weight:600}
+#live{min-height:28px;margin:14px 0 6px;font-style:italic;color:var(--mut)}
+.typ{display:flex;gap:8px}
+.typ input{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;background:var(--bg);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#fb{margin-top:16px}
+.res{font-weight:800;font-size:20px}
+.res.ok{color:var(--ok)}.res.no{color:var(--bad)}
+.exp{background:var(--bg);border-radius:10px;padding:12px 14px;margin-top:8px;font-size:17px;line-height:1.7}
+.exp .ok{color:var(--ok)}.exp .ord{color:var(--ord);text-decoration:underline wavy}.exp .bad{color:var(--bad);font-weight:800;text-decoration:underline}.exp .miss{color:var(--warn);text-decoration:underline dotted}.exp .n{color:var(--mut)}
+.exp b{font-weight:800}
+.legend{font-size:13px;color:var(--mut);margin-top:6px}
+.log ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.log li{border-radius:12px;padding:10px 14px;max-width:92%}
+.log li.a{background:var(--card);border-left:4px solid var(--blue)}
+.log li.p{background:light-dark(#fbe9f2,#2a1622);align-self:end;border-right:4px solid var(--mag)}
+.log .who{font-size:13px;font-weight:600;color:var(--mut)}
+.log .hid{filter:blur(5px);cursor:pointer}
+.opts{display:flex;flex-wrap:wrap;gap:12px 16px;font-size:15px;margin-top:12px}
+.opts label{display:flex;gap:6px;align-items:center}
+.opts select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:220px}
+.sum{font-size:22px;font-weight:800;color:var(--ok)}
+</style>
+<main class="wrap">
+  <section class="sit">
+    <h2>Situatie</h2>
+    <p id="sit">Kies hierboven een les, een oefening en een niveau, en druk op Start.</p>
+    <p class="note" id="extra"></p>
+    <p class="note">Zet je radio en transponder zelf: typ in het standby-veld en wissel met ⇄ of Enter. Op de verkeerde frequentie krijg je geen antwoord. QNH, wind, squawk en verkeer zijn verzonnen oefenwaarden. De taxiroutes van Rotterdam en Beek volgen de eAIP-kaarten (AIRAC 12-2026); bij de andere velden zegt de toren alleen "holding point runway".</p>
+    <p class="note" id="lvlnote"></p>
+    <p class="note">Spraakherkenning: Whisper draait op je eigen apparaat. De eerste keer wordt het spraakmodel gedownload en daarna bewaard. Na ± 1,3 seconde stilte stopt de opname vanzelf.</p>
+    <div class="opts">
+      <label><input type="checkbox" id="subs" checked> Ondertitels verkeersleider</label>
+      <label>Stem <select id="voice"><option value="">laden…</option></select></label>
+      <label>Spraakmodel <select id="model"><option value="Xenova/whisper-base.en">Nauwkeurig (± 75 MB)</option><option value="Xenova/whisper-tiny.en">Snel (± 40 MB)</option></select></label>
+      <label>Tempo <select id="rate"><option value="1">Normaal</option><option value="0.85">Langzaam</option><option value="1.15">Snel</option></select></label>
+    </div>
+  </section>
+
+  <section class="turn" id="turn">
+    <div id="lbl">Klaar om te beginnen</div>
+    <div id="tip">Druk op Start. De verkeersleider praat via je speakers, dus zet het geluid aan.</div>
+    <div class="microw">
+      <button id="mic" disabled aria-label="Inspreken"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+      <div><div id="miclbl">Spraak laden…</div><div class="note">Spatiebalk werkt ook.</div></div>
+    </div>
+    <div id="live"></div>
+    <div class="typ"><input id="txt" placeholder="Of typ je zin hier" autocomplete="off"><button id="chk">Controleer</button></div>
+    <div class="btns">
+      <button id="anew">Opnieuw inspreken</button>
+      <button id="rep">Herhaal verkeersleider</button>
+      <button id="hint">Toon goede zin</button>
+      <button id="skip">Overslaan</button>
+    </div>
+    <div id="fb"></div>
+  </section>
+
+  <section class="log">
+    <h2>Gesprek</h2>
+    <ol id="log"></ol>
+  </section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PH={A:'Alfa',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',J:'Juliett',K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',S:'Sierra',T:'Tango',U:'Uniform',V:'Victor',W:'Whisky',X:'Xray',Y:'Yankee',Z:'Zulu'};
+const PHW=new Set(Object.values(PH).map(w=>w.toLowerCase()));
+const DG=['zero','one','two','three','four','five','six','seven','eight','nine'];
+const dig=s=>[...String(s)].map(c=>c==='.'?'decimal':DG[+c]).join(' ');
+const fcrit=f=>{const w=dig(f).split(' ');return w[w.length-1]==='zero'?'['+w.slice(0,-1).join(' ')+'] zero':'['+w.join(' ')+']'};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const coin=n=>Math.random()<n;
+const pickR=v=>v[rnd(0,v.length-1)];
+let DIFF='normal';
+const MULT={easy:0,normal:1,hard:1.7},THR={easy:.7,normal:.8,hard:.9};
+const ch=n=>Math.random()<Math.min(.9,n*MULT[DIFF]);
+const pickS=v=>DIFF==='easy'?v[0]:pickR(v);
+function A(n){n=+n;const t=Math.floor(n/1000),h=Math.round(n%1000/100),w=[];if(t)w.push(dig(t)+' thousand');if(h)w.push(DG[h]+' hundred');return w.join(' ')+' feet'}
+const cw=p=>PHW.has(String(p).split(' ')[0].toLowerCase())?`[${p}]`:p;
+const qnh=()=>{let v=rnd(995,1030);if(v===1000)v=1012;return dig(v)};
+const sqCode=()=>'0'+rnd(0,7)+rnd(0,7)+rnd(1,7);
+const utc=()=>{const d=new Date();return dig(String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0'))};
+const wind=h=>{let d=Math.round((h+rnd(-40,40))/10)*10;d=((d%360)+360)%360||360;const k=rnd(4,14);return 'wind '+dig(String(d).padStart(3,'0'))+' degrees, '+dig(k)+' knots'+(ch(.2)?', gusting '+dig(k+rnd(8,12))+' knots':'')};
+const TS={'Cessna 172':'Cessna one seven two','Cessna 310':'Cessna three one zero','Cessna 177':'Cessna one seven seven','Cessna 152':'Cessna one five two','Cessna 150':'Cessna one five zero','Cessna 182':'Cessna one eight two','Rallye 180':'Rallye one eight zero','Pilatus PC12':'Pilatus PC twelve','Diamond DA62':'Diamond DA six two','Robin DR400':'Robin DR four hundred'};
+const ty=t=>TS[t]||t;
+
+/* ---- velden (eAIP NL / syllabus) ---- */
+const FIC={DMI:['Dutch Mil Info','132.350'],AMS:['Amsterdam Information','124.300']};
+const TW={GR:['Gilze-Rijen Tower','125.330',1],VK:['Volkel Tower','136.080',1],DL:['Deelen Tower','129.930',1],KD:['De Kooy Tower','120.130',1],AM:['Schiphol Tower','119.230',0]};
+const FLD={
+ EHGG:{n:'Eelde',del:['Eelde Delivery','121.705'],twr:['Eelde Tower','118.705'],mil:0,circ:{},dep:{U:[['Victor','Uniform'],1000],X:[['Papa','Xray'],1000]},arr:{R:[['Romeo','Tango'],1500],Y:[['Yankee','November'],1500]}},
+ EHRD:{n:'Rotterdam',del:['Rotterdam Delivery','122.180'],twr:['Rotterdam Tower','118.205'],mil:0,circ:{'24':'righthand','06':'lefthand'},dep:{H:[['Tango','Sierra','Whisky','Hotel'],1000],M:[['Papa','Oscar','Mike'],1000],R:[['Papa','Oscar','Foxtrot','Romeo'],1500]},arr:{H:[['Hotel','Whisky','Sierra','Tango'],1500],M:[['Mike','Oscar','Papa'],1000],R:[['Romeo','Foxtrot','Oscar','Papa'],1500]}},
+ EHBK:{n:'Beek',del:['Beek Delivery','121.830'],twr:['Beek Tower','119.480'],mil:0,circ:{'21':'lefthand','03':'righthand'},dep:{B:[['Golf','Sierra','Bravo'],1300],U:[['Romeo','Hotel','Uniform'],1300],Z:[['Golf','India','Victor','Papa','Zulu'],1300]},arr:{B:[['Bravo','Sierra','Golf'],1800],U:[['Uniform','Hotel','Romeo'],1800],Z:[['Zulu','Papa','Victor','India','Golf'],1800]}},
+ EHAM:{n:'Schiphol',del:['Schiphol Delivery','121.980'],taxi:['Schiphol Ground','121.805'],twr:['Schiphol Tower','119.230'],mil:0,circ:{'22':'lefthand','04':'righthand'},dep:{V:[['Bravo','Alfa','Victor'],800]},arr:{V:[['Victor','Alfa','Bravo'],800]}},
+ EHLE:{n:'Lelystad',del:['Lelystad Delivery','123.680'],twr:['Lelystad Tower','135.180'],mil:0,circ:{},dep:{B:[['Bravo'],1000],M:[['Mike'],1500],U:[['Uniform'],1500]},arr:{B:[['Bravo','Yankee'],1300],M:[['Mike','Xray'],1500]}},
+ EHEH:{n:'Eindhoven',del:['Eindhoven Ground','121.930'],taxi:'del',twr:['Eindhoven Tower','131.005'],mil:1,circ:{},dep:{E:[['Mike','Victor','Echo'],1000],T:[['Hotel','Oscar','Tango'],1000],W:[['Hotel','Oscar','Whisky'],1000],Z:[['Mike','Victor','Xray','Zulu'],1000]},arr:{E:[['Echo','Victor','Mike'],1500],T:[['Tango','Oscar','Hotel'],1500],W:[['Whisky','Oscar','Hotel'],1500],Z:[['Zulu','Xray','Victor','Mike'],1500]}},
+ EHKD:{n:'De Kooy',del:['De Kooy Ground','121.730'],taxi:'del',twr:['De Kooy Tower','120.130'],mil:1,circ:{},dep:{E:[['Bravo','Echo'],1000],F:[['Foxtrot'],1000],M:[['Hotel','Mike'],1000],O:[['Hotel','Oscar'],1000],W:[['Hotel','Whisky'],1000],Z:[['Romeo','Zulu'],1000]},arr:{E:[['Echo','Bravo'],1500],F:[['Foxtrot'],1500],M:[['Mike','Hotel'],1500],O:[['Oscar','Hotel'],1500],W:[['Whisky','Hotel'],1500],Z:[['Zulu','Romeo'],1500]}}
+};
+/* Taxiroutes volgens eAIP AD 2 EHRD GMC (RWY 06/24) en AD 2 EHBK ADC, AIRAC 12-2026 */
+const TAXI={
+ EHRD:{
+  out:(ap,r)=>r==='24'?{hold:'Victor six',via:ap==='F'?'Kilo, November and Victor':'November and Victor'}:{hold:'Victor one',via:ap==='F'?'Kilo, Yankee and Victor':'Yankee and Victor'},
+  inn:(ap,r)=>r==='24'?{vac:pickR(['Victor three','Victor two']),via:ap==='F'?'Victor, Yankee and Kilo':'Victor and Yankee'}:{vac:pickR(['Victor five','Victor four']),via:ap==='F'?'Victor, November and Kilo':'Victor and November'}
+ },
+ EHBK:{
+  out:(ap,r)=>r==='21'?(ap==='C'?{hold:'Echo one',via:'Echo'}:{hold:'Whisky one',via:'Whisky',w2:coin(.6)?'Whisky two':''}):(ap==='C'?{hold:'Echo two',via:'Echo',bt:1}:{hold:'Whisky four',via:'Whisky',bt:1}),
+  inn:(ap,r)=>{
+   if(r==='21'){
+    if(ap==='C')return coin(.5)?{vac:'Whisky four',cross:{hold:'Whisky one',via:'Whisky',w2:'Whisky two',after:'Echo one and Echo'}}:{vac:'Echo two',via:'Echo'};
+    if(ap==='A')return{vac:'Whisky three',via:''};
+    return{vac:'Whisky four',via:''}}
+   if(ap==='C')return{vac:pickR(['Echo two','Echo one']),via:'Echo'};
+   if(ap==='A')return{vac:'Whisky three',via:''};
+   return{vac:'Whisky three',via:'Whisky'}}
+ }
+};
+const PARK={EHBK:{C:'the Charlie apron',A:'the Alfa apron',AS:'Alfa South'},EHRD:{main:'the main apron',F:'the Foxtrot apron'}};
+
+/* ---- oefeningen ---- */
+const E=(f,cs,t,pn,pos,park,d,it,atis,rwy,check,ap)=>({f,cs,t,pn,pos,park,d,it,atis,rwy,check,ap});
+const EX={
+ 1:[
+  E('EHGG','PH-LFA','Cessna 172','J-apron','Juliett apron','','Een uur touch-and-goes in het circuit','one hour touch and goes','A','23',1),
+  E('EHGG','PH-RWU','Cessna 172','K-apron','Kilo apron','','Een uur touch-and-goes','one hour touch and goes','B','23',1),
+  E('EHGG','PH-LLU','Piper Seneca','L-apron','Lima apron','','Een uur circuit vliegen','one hour circuits','E','05',0),
+  E('EHGG','PH-RPA','Cessna 172','K-apron, voor de toren','Kilo apron, in front of the tower','','Circuits oefenen','circuits','F','05',0),
+  E('EHRD','PH-ZES','Piper Cherokee','positie D3','position Delta three','','Een half uur touch-and-goes','half hour touch and goes','G','24',1),
+  E('EHRD','PH-RVS','Partenavia','F-apron','Foxtrot apron','','Een uur circuit vliegen','one hour circuits','H','24',1),
+  E('EHRD','PH-HAT','Piper Comanche','J-apron','Juliett apron','','Een uur circuit vliegen','one hour circuits','I','06',1),
+  E('EHRD','PH-JVO','Cessna 172','positie A2','position Alfa two','','Een uur touch-and-goes','one hour touch and goes','J','06',0)],
+ 2:[
+  E('EHRD','PH-IND','Mooney','positie C2','position Charlie two','position Charlie two','Een uur circuit vliegen','one hour circuits','K','24',0,'main'),
+  E('EHRD','PH-ILB','Beech Saratoga','F-apron','Foxtrot apron','the Foxtrot apron','Een half uur touch-and-goes','half hour touch and goes','L','24',1,'F'),
+  E('EHRD','PH-AVU','Piper Cherokee','F-apron','Foxtrot apron','the Foxtrot apron','Een uur circuit vliegen','one hour circuits','M','06',1,'F'),
+  E('EHRD','PH-CIO','Cessna 172','voor de toren','in front of the tower','the apron in front of the tower','Een uur circuit vliegen','one hour circuits','N','06',1,'main'),
+  E('EHBK','PH-AIC','Cessna 310','C-apron','Charlie apron','the Charlie apron','Een uur circuit vliegen','one hour circuits','V','21',1,'C'),
+  E('EHBK','PH-SRN','Piper Cherokee','A-apron, voor de toren','Alfa apron, in front of the tower','the Alfa apron','Een uur circuits','one hour circuits','I','21',0,'A'),
+  E('EHBK','PH-BRA','Cessna 177','A-apron','Alfa apron','the Alfa apron','Een half uur touch-and-goes','half hour touch and goes','K','03',0,'A'),
+  E('EHBK','PH-OTH','Piper Navajo','Alpha South apron','Alfa South apron','Alfa South','Een half uur circuits','half hour circuits','B','03',0,'AS')],
+ 3:[
+  {f:'EHAM',cs:'PH-RBC',t:'Cessna 172',pn:'K14 (K-apron)',pos:'Kilo one four',to:'Rotterdam',rwy:'22',atis:'Q',fpl:'[two POB] instead of three',fplNL:'2 i.p.v. 3 personen aan boord',dep:'V',fic:'AMS'},
+  {f:'EHAM',cs:'PH-BOS',t:'Piper Cherokee',pn:'K26 (K-apron)',pos:'Kilo two six',to:'Eelde',rwy:'22',atis:'R',fpl:'[alternate] Teuge instead of Hoogeveen',fplNL:'alternate Teuge i.p.v. Hoogeveen',dep:'V',fic:'DMI'},
+  {f:'EHAM',cs:'PH-GAU',t:'Piper Super Cub',pn:'K28 (K-apron)',pos:'Kilo two eight',to:'Dusseldorf',rwy:'04',atis:'O',fpl:'[endurance] [five hours] instead of six',fplNL:'endurance 5 uur i.p.v. 6 uur',dep:'V',fic:'DMI'},
+  {f:'EHAM',cs:'PH-APA',t:'Piper Arrow',pn:'K15 (K-apron)',pos:'Kilo one five',to:'Beek',rwy:'04',atis:'V',fpl:'[alternate] Budel instead of Seppe',fplNL:'alternate Budel i.p.v. Seppe',dep:'V',fic:'DMI'},
+  {f:'EHKD',cs:'PH-ROL',t:'Robin',pob:3,pn:'positie 9, Civil Apron',pos:'civil apron, position nine',to:'Budel',rwy:'21',atis:'D',fpl:'[EET] [one hour four five minutes] instead of one hour two five minutes',fplNL:'EET 1:45 i.p.v. 1:25',dep:'Z',fic:'AMS'},
+  {f:'EHKD',cs:'PH-RVW',t:'Cessna 172',pob:2,pn:'positie 7, Civil Apron',pos:'civil apron, position seven',to:'Cologne',rwy:'21',atis:'F',fpl:'[alternate] Dortmund instead of Monchengladbach',fplNL:'alternate Dortmund i.p.v. Mönchengladbach',dep:'Z',fic:'AMS'},
+  {f:'EHKD',cs:'PH-SLG',t:'King Air',pob:1,pn:'positie 5, Civil Apron',pos:'civil apron, position five',to:'Beek',rwy:'03',atis:'C',fpl:'[endurance] [four hours] instead of five',fplNL:'endurance 4 uur i.p.v. 5 uur',dep:'Z',fic:'AMS'},
+  {f:'EHKD',cs:'PH-ALI',t:'Cessna 150',pob:2,pn:'positie 3, Civil Apron',pos:'civil apron, position three',to:'Eelde',rwy:'03',atis:'J',fpl:'[EET] [five five minutes] instead of one hour one zero minutes',fplNL:'EET 55 min i.p.v. 1:10',dep:'E',fic:'AMS'},
+  {f:'EHEH',cs:'PH-TWR',t:'Cessna 172',pob:3,pn:'GA1, Civil Apron',pos:'civil apron, Golf Alfa one',to:'Teuge',rwy:'21',atis:'X',check:1,fpl:'[endurance] [three hours three zero minutes] instead of four hours three zero minutes',fplNL:'endurance 3:30 i.p.v. 4:30',dep:'E',fic:'DMI'},
+  {f:'EHEH',cs:'PH-ZCR',t:'Piper Super Cub',pob:1,pn:'GA2, Civil Apron',pos:'civil apron, Golf Alfa two',to:'Texel',rwy:'21',atis:'L',check:1,fpl:'[alternate] Oostwold instead of Hoogeveen',fplNL:'alternate Oostwold i.p.v. Hoogeveen',dep:'W',fic:'DMI'},
+  {f:'EHEH',cs:'PH-TYH',t:'Cessna 182',pob:4,pn:'GA2, Civil Apron',pos:'civil apron, Golf Alfa two',to:'Hoogeveen',rwy:'03',atis:'A',check:1,fpl:'[endurance] [three hours four five minutes] instead of four hours three five minutes',fplNL:'endurance 3:45 i.p.v. 4:35',dep:'E',fic:'DMI'},
+  {f:'EHEH',cs:'PH-AAS',t:'Piper Saratoga',pob:5,pn:'GA1, Civil Apron',pos:'civil apron, Golf Alfa one',to:'Rotterdam',rwy:'03',atis:'E',check:1,fpl:'[EET] [five five minutes] instead of one hour two zero minutes',fplNL:'EET 0:55 i.p.v. 1:20',dep:'W',fic:'DMI'}],
+ 4:[
+  {f:'EHLE',cs:'PH-ALW',t:'Cessna 172',pn:'D-apron, voor de toren',pos:'Delta apron, in front of the tower',to:'Schiphol',rwy:'23',atis:'K',fpl:'[two POB] instead of three',fplNL:'2 i.p.v. 3 POB',dep:'B',fic:'DMI',legs:[{k:'arr',f:'EHAM',at:'the Loosdrechtse Plassen',atis:'H',rwy:'22',route:'V'}]},
+  {f:'EHLE',cs:'PH-ARB',t:'Pipistrel',pn:'D-apron, voor de toren',pos:'Delta apron, in front of the tower',to:'Schiphol',rwy:'05',atis:'M',fpl:'[endurance] [three hours] instead of four',fplNL:'endurance 3 i.p.v. 4 uur',dep:'M',fic:'DMI',legs:[{k:'arr',f:'EHAM',at:'Maarssen',atis:'E',rwy:'04',route:'V'}]},
+  {f:'EHLE',cs:'PH-CZZ',t:'Beech Bonanza',pob:1,pn:'D-apron',pos:'Delta apron',to:'Eindhoven',rwy:'05',atis:'Z',req:{say:'[intersection departure] from [Sierra five]',atc:'intersection departure from Sierra five approved',rb:'[intersection departure] from [Sierra five] [approved]',hold:'Sierra five'},reqNL:'vraag een intersection departure vanaf S5',dep:'M',fic:'DMI',legs:[{k:'arr',f:'EHEH',at:'Den Bosch',atis:'K',rwy:'03',route:'W'}]},
+  {f:'EHLE',cs:'PH-BNP',t:'Beech Baron',pob:3,pn:'Fuel Station Charlie',pos:'Fuel Station Charlie',to:'Eindhoven',rwy:'23',atis:'X',fpl:'[three POB] instead of four',fplNL:'3 i.p.v. 4 POB',dep:'B',fic:'DMI',legs:[{k:'arr',f:'EHEH',at:'Hilvarenbeek',atis:'W',rwy:'21',route:'W'}]},
+  {f:'EHEH',cs:'PH-HCV',t:'Cessna 310',pob:2,pn:'GA2, Civil Apron',pos:'civil apron, Golf Alfa two',to:'Schiphol',rwy:'21',atis:'D',req:{say:'[full length departure] runway [two one]',atc:'full length departure approved',rb:'[full length departure] [approved]'},reqNL:'vraag een full length departure van baan 21',dep:'W',fic:'DMI',legs:[{k:'arr',f:'EHAM',at:'Maarssen',atis:'D',rwy:'22',route:'V'}]},
+  {f:'EHEH',cs:'PH-PLK',t:'Cirrus',pob:1,pn:'GA1, Civil Apron',pos:'civil apron, Golf Alfa one',to:'Schiphol',rwy:'03',atis:'F',dpx:{pts:['Schijndel'],alt:1200,say:'after departure [direct] to Schijndel at [one thousand two hundred feet]',atc:'after departure direct Schijndel at one thousand two hundred feet approved',rb:'[direct] Schijndel at [one thousand two hundred feet] [approved]'},reqNL:'vraag na de start direct naar Schijndel op 1200 ft',fic:'DMI',legs:[{k:'arr',f:'EHAM',at:'Maarssen',atis:'I',rwy:'04',route:'V'}]},
+  {f:'EHEH',cs:'PH-GDT',t:'Fuji',pob:4,pn:'GA1, Civil Apron',pos:'civil apron, Golf Alfa one',to:'Beek',rwy:'21',atis:'R',dpx:{pts:['Valkenswaard'],alt:1500,say:'after departure [left turn] [direct] to Valkenswaard at [one thousand five hundred feet]',atc:'after departure left turn direct Valkenswaard at one thousand five hundred feet approved',rb:'[left turn] [direct] Valkenswaard at [one thousand five hundred feet] [approved]'},reqNL:'vraag na de start een linkerbocht direct naar Valkenswaard op 1500 ft',fic:'DMI',legs:[{k:'arr',f:'EHBK',at:'Roermond',atis:'C',rwy:'21',route:'B',ap:'C'}]},
+  {f:'EHEH',cs:'PH-ELT',t:'Husky',pob:1,pn:'GA2, Civil Apron',pos:'civil apron, Golf Alfa two',to:'Beek',rwy:'03',atis:'U',fpl:'[alternate] Budel instead of Seppe',fplNL:'alternate Budel i.p.v. Seppe',dep:'E',fic:'DMI',legs:[{k:'arr',f:'EHBK',at:'Maaseik',atis:'P',rwy:'03',route:'B',ap:'C'}]},
+  {f:'EHGG',cs:'PH-KSB',t:'Tobago',pn:'J-apron',pos:'Juliett apron',to:'Rotterdam',rwy:'23',atis:'R',fpl:'[three POB] instead of four',fplNL:'3 i.p.v. 4 POB',dep:'X',fic:'DMI',legs:[{k:'arr',f:'EHRD',at:'Gouda',atis:'D',rwy:'24',route:'R',ap:'main'}]},
+  {f:'EHGG',cs:'PH-LLD',t:'Cirrus',pn:'L-apron',pos:'Lima apron',to:'Rotterdam',rwy:'05',atis:'T',dpx:{pts:['Gieten'],alt:1300,say:'after departure [right turn] [direct] to Gieten at [one thousand three hundred feet]',atc:'after departure right turn direct Gieten at one thousand three hundred feet approved',rb:'[right turn] [direct] Gieten at [one thousand three hundred feet] [approved]'},reqNL:'vraag na de start een rechterbocht direct naar Gieten op 1300 ft',fic:'DMI',legs:[{k:'arr',f:'EHRD',at:'Dordrecht',atis:'Z',rwy:'06',route:'H',ap:'main'}]},
+  {f:'EHGG',cs:'PH-GTY',t:'Diamond DA62',pn:'J-apron',pos:'Juliett apron',to:'Lelystad',rwy:'23',atis:'V',dpx:{pts:['Smilde'],alt:2200,say:'after departure [direct] to Smilde at [two thousand two hundred feet]',atc:'after departure direct Smilde at two thousand two hundred feet approved',rb:'[direct] Smilde at [two thousand two hundred feet] [approved]'},reqNL:'vraag na de start direct naar Smilde op 2200 ft',fic:'DMI',legs:[{k:'arr',f:'EHLE',at:'Dronten',atis:'Y',rwy:'23',route:'M'}]},
+  {f:'EHGG',cs:'PH-KLE',t:'Pilatus PC12',pn:'A13, A-apron',pos:'Alfa apron, Alfa one three',to:'Lelystad',rwy:'05',atis:'S',req:{say:'[Uniform departure] at [two thousand feet]',atc:'Uniform departure at two thousand feet approved',rb:'[Uniform departure] at [two thousand feet] [approved]'},reqNL:'vraag de U-departure op 2000 ft',dep:'U',depAlt:2000,fic:'DMI',legs:[{k:'arr',f:'EHLE',at:'the Ketelbrug',atis:'B',rwy:'05',route:'B'}]}],
+ 5:[
+  {f:'EHAM',cs:'PH-LZW',t:'Cessna 172',pob:1,pn:'K15 (K-platform)',pos:'Kilo one five',to:'Texel',rwy:'04',atis:'R',fpl:'[one POB] instead of three',fplNL:'1 i.p.v. 3 POB',dep:'V',fic:'AMS',legs:[{k:'unc',r:['Texel Radio','119.305'],at:'Den Oever',field:'Texel',alt:'De Kooy'},{k:'arr',f:'EHKD',at:'Den Oever',atis:'J',rwy:'03',route:'E',div:1}]},
+  {f:'EHAM',cs:'PH-LTY',t:'Rallye 180',pob:1,pn:'K13 (K-platform)',pos:'Kilo one three',to:'Budel',rwy:'22',atis:'Y',check:1,dep:'V',fic:'DMI',legs:[{k:'unc',r:['Budel Radio','122.155'],at:'Asten',field:'Budel',alt:'Eindhoven'},{k:'arr',f:'EHEH',at:'Asten',atis:'A',rwy:'21',route:'E',div:1}]},
+  {f:'EHBK',cs:'PH-SWU',t:'Tiger Moth',pn:'A-apron, tegenover de toren',pos:'Alfa apron, opposite the tower',ap:'A',to:'Hoogeveen',rwy:'21',atis:'G',req:{say:'[intersection departure] from [Whisky four]',atc:'intersection departure from Whisky four approved',rb:'[intersection departure] from [Whisky four] [approved]',hold:'Whisky four'},reqNL:'vraag een intersection departure vanaf W4',dep:'B',fic:'DMI',legs:[{k:'unc',r:['Hoogeveen Radio','127.355'],at:'south of Hoogeveen',field:'Hoogeveen',alt:'Eelde',inform:'DMI'},{k:'arr',f:'EHGG',at:'Assen',atis:'L',rwy:'23',route:'R',div:1}]},
+  {f:'EHBK',cs:'PH-LNZ',t:'Cessna 152',pn:'C-platform',pos:'Charlie apron',ap:'C',to:'Teuge',rwy:'21',atis:'Q',dep:'B',fic:'DMI',legs:[{k:'unc',r:['Teuge Radio','121.005'],at:'Apeldoorn',field:'Teuge',alt:'Lelystad',inform:'DMI'},{k:'arr',f:'EHLE',at:'Harderwijk',atis:'S',rwy:'23',route:'M',div:1}]},
+  {f:'EHKD',cs:'PH-IOF',t:'Piper Cherokee',pob:3,pn:'positie 9, Civil Apron',pos:'civil apron, position nine',to:'Beek',rwy:'21',atis:'F',check:1,dep:'Z',fic:'AMS',legs:[{k:'handover',at:'Hilversum',to:'DMI'},{k:'arr',f:'EHBK',at:'Roermond',atis:'J',rwy:'21',route:'B',ap:'C',urg:'low fuel',urgNL:'weinig brandstof'}]},
+  {f:'EHKD',cs:'PH-DAK',t:'Piper Dakota',pob:2,pn:'positie 8, Civil Apron',pos:'civil apron, position eight',to:'Rotterdam',rwy:'21',atis:'O',req:{say:'[departure] from [intersection Delta two]',atc:'departure from intersection Delta two approved',rb:'[intersection Delta two] [approved]',hold:'Delta two'},reqNL:'vraag een departure vanaf intersectie D2',dep:'Z',fic:'AMS',legs:[{k:'arr',f:'EHRD',at:'Hoek van Holland',atis:'D',rwy:'24',route:'H',ap:'main',urg:'sick passenger',urgNL:'zieke passagier'}]},
+  {f:'EHLE',cs:'PH-ERY',t:'Tobago',pn:'D-apron, tegenover de toren',pos:'Delta apron, opposite the tower',to:'Schiphol',rwy:'05',atis:'B',req:{say:'[departure] from [intersection Sierra five]',atc:'departure from intersection Sierra five approved',rb:'[intersection Sierra five] [approved]',hold:'Sierra five'},reqNL:'vraag een departure vanaf intersectie S5',dep:'B',fic:'DMI',legs:[{k:'arr',f:'EHAM',at:'Loosdrecht',atis:'J',rwy:'04',route:'V',urg:'high oil temperature',urgNL:'hoge olietemperatuur'}]},
+  {f:'EHLE',cs:'PH-LLK',t:'Piper Comanche',pn:'Fuel Station Charlie',pos:'Fuel Station Charlie',to:'Rotterdam',rwy:'23',atis:'Z',dpx:{pts:['Amersfoort'],alt:1100,say:'after departure [left turn] [direct] to Amersfoort at [one thousand one hundred feet]',atc:'after departure left turn direct Amersfoort at one thousand one hundred feet approved',rb:'[left turn] [direct] Amersfoort at [one thousand one hundred feet] [approved]'},reqNL:'vraag na de start een linkerbocht direct naar Amersfoort op 1100 ft',fic:'DMI',legs:[{k:'arr',f:'EHRD',at:'Gouda',atis:'H',rwy:'24',route:'R',ap:'main',urg:'dropping oil pressure',urgNL:'teruglopende oliedruk'}]}],
+ 6:[
+  {f:'EHRD',cs:'PH-BLO',t:'Robin',pn:'F-platform',pos:'Foxtrot apron',ap:'F',to:'Beek',rwy:'24',atis:'W',dpx:{pts:['Papa','Rhoon'],alt:1500,say:'[departure] via [Papa] and the Erasmusbrug to Rhoon at [one thousand five hundred feet]',atc:'departure via Papa and the Erasmusbrug to Rhoon at one thousand five hundred feet approved',rb:'[via Papa] and the Erasmusbrug to Rhoon at [one thousand five hundred feet] [approved]'},reqNL:'vraag een departure via P en de Erasmusbrug naar Rhoon op 1500 ft',fic:'DMI',legs:[{k:'cross',tw:'GR',at:'the Moerdijkbrug',pts:['Breda','overhead','Tilburg'],route:'via Breda, overhead the field to Tilburg',routeNL:'via Breda, overhead naar Tilburg',alt:1300},{k:'fic',fic:'DMI'},{k:'arr',f:'EHBK',at:'Roermond',atis:'G',rwy:'21',route:'B',ap:'C',alt:1000,req:'[Bravo arrival] at [one thousand feet] due to low clouds',reqNL:'vraag een B-arrival op 1000 ft vanwege lage bewolking'}]},
+  {f:'EHBK',cs:'PH-AMA',t:'Tecnam',pn:'A-apron',pos:'Alfa apron',ap:'A',to:'Schiphol',rwy:'03',atis:'L',req:{say:'[full length departure] runway [zero three]',atc:'full length departure approved',rb:'[full length departure] [approved]'},reqNL:'vraag een full length departure van baan 03',dep:'B',fic:'DMI',legs:[{k:'cross',tw:'VK',at:'Venray',ctr:'the Peel and Volkel CTR',pts:['Venray','overhead Volkel','Oss'],route:'via Venray, overhead Volkel and Oss',routeNL:'via Venray, overhead Volkel en Oss',alt:1500},{k:'fic',fic:'DMI'},{k:'arr',f:'EHAM',at:'Monnickendam',atis:'C',rwy:'04',sector:1,reqNL:'vraag een arrival via de Amsterdam Sector'}]},
+  {f:'EHAM',cs:'PH-CAR',t:'Robin DR400',pn:'K23 (K-apron)',pos:'Kilo two three',to:'Beek',rwy:'22',atis:'O',dpx:{pts:['the Amsterdam sector'],alt:800,say:'[departure] via the [Amsterdam sector]',atc:'departure via the Amsterdam sector approved',rb:'[departure] via the [Amsterdam sector] [approved]'},reqNL:'vraag een departure via de Amsterdam Sector',fic:'AMS',legs:[{k:'cross',tw:'DL',at:'Ede',pts:['Ede','Arnhem','Nijmegen'],route:'via Ede and Arnhem to Nijmegen',routeNL:'via Ede en Arnhem naar Nijmegen',alt:1800},{k:'fic',fic:'DMI'},{k:'arr',f:'EHBK',at:'Roermond',atis:'F',rwy:'21',route:'B',ap:'C',alt:2300,req:'[Bravo arrival] at [two thousand three hundred feet]',reqNL:'vraag een B-arrival op 2300 ft'}]},
+  {f:'EHGG',cs:'PH-DKE',t:'Cessna 172',pn:'tegenover de toren',pos:'opposite the tower',to:'Schiphol',rwy:'23',atis:'B',dpx:{pts:['Roden'],alt:1000,say:'[departure] [direct] to Roden',atc:'departure direct Roden approved',rb:'[direct] Roden [approved]'},reqNL:'vraag een departure direct naar Roden',fic:'DMI',legs:[{k:'cross',tw:'KD',at:'Den Oever',pts:['Echo','Anna Paulowna','Zulu'],route:'via Echo, Anna Paulowna to Zulu',routeNL:'via E, Anna Paulowna naar Z',alt:800},{k:'fic',fic:'AMS'},{k:'arr',f:'EHAM',at:'Weesp',atis:'K',rwy:'22',route:'V'}]},
+  {f:'EHRD',cs:'PH-ECN',t:'Robin',pn:'F-apron, voor de hangar',pos:'Foxtrot apron, in front of the hangar',ap:'F',to:'Eelde',rwy:'06',atis:'M',dpx:{pts:['Mike'],alt:1000,say:'[departure] [direct] to [Mike]',atc:'departure direct Mike approved',rb:'[direct Mike] [approved]'},reqNL:'vraag een departure direct naar M',fic:'DMI',ficAt:'Gouda',legs:[{k:'cross',tw:'DL',at:'Ede',pts:['Ede','overhead','Apeldoorn'],route:'via Ede, overhead the field and Apeldoorn',routeNL:'via Ede, overhead en Apeldoorn',alt:1200},{k:'fic',fic:'DMI'},{k:'arr',f:'EHGG',at:'Assen',atis:'T',rwy:'23',route:'R',alt:500,req:'[Romeo arrival] at [five hundred feet]',reqNL:'vraag een R-arrival op 500 ft'}]},
+  {f:'EHLE',cs:'PH-HTM',t:'Cessna 182',pob:1,pn:'voor de toren',pos:'in front of the tower',to:'Eindhoven',rwy:'23',atis:'G',dpx:{pts:['Nunspeet'],alt:900,say:'[departure] [direct] to Nunspeet at [nine hundred feet]',atc:'departure direct Nunspeet at nine hundred feet approved',rb:'[direct] Nunspeet at [nine hundred feet] [approved]'},reqNL:'vraag een departure direct naar Nunspeet op 900 ft',fic:'DMI',status:'TRA eight four',statusNL:'TRA84',legs:[{k:'cross',tw:'VK',at:'Wychen',pts:['Wychen','Veghel','Sint-Oedenrode'],route:'from Wychen via Veghel to Sint-Oedenrode',routeNL:'van Wychen via Veghel naar Sint-Oedenrode',alt:1500},{k:'arr',f:'EHEH',at:'Sint-Oedenrode',atis:'S',rwy:'21',pts:['Oscar','Hotel'],rname:'arrival via Oscar and Hotel',reqNL:'arrival via O en H'}]},
+  {f:'EHRD',cs:'PH-CAR',t:'Fuji',pob:1,pn:'fuel station',pos:'the fuel station',ap:'main',to:'De Kooy',rwy:'24',atis:'U',req:{say:'[Hotel departure]',atc:'Hotel departure approved',rb:'[Hotel departure] [approved]'},reqNL:'vraag een H-departure',dep:'H',fic:'AMS',legs:[{k:'cross',tw:'AM',at:'Zandvoort',ctr:'the Schiphol CTR',pts:['Zandvoort','the tower','the Amsterdam sector'],route:'from Zandvoort via the tower and the Amsterdam sector',routeNL:'vanaf Zandvoort via de toren en de Amsterdam Sector',alt:800},{k:'fic',fic:'AMS'},{k:'arr',f:'EHKD',at:'Schagen',atis:'Y',rwy:'21',route:'Z',alt:800,req:'[Zulu arrival] at [eight hundred feet]',reqNL:'vraag een Z-arrival op 800 ft'}]},
+  {f:'EHBK',cs:'PH-VSC',t:'Cessna 172',pob:1,pn:'C-apron',pos:'Charlie apron',ap:'C',to:'Lelystad',rwy:'21',atis:'J',dep:'B',fic:'DMI',status:'TSA one Bravo',statusNL:'TSA1B',legs:[{k:'cross',tw:'VK',at:'De Peel',pts:['De Peel','overhead Volkel','Oss'],route:'via De Peel, overhead Volkel and Oss',routeNL:'via De Peel, overhead Volkel en Oss',alt:1300},{k:'fic',fic:'DMI'},{k:'arr',f:'EHLE',at:'Harderwijk',atis:'S',rwy:'23',route:'B',alt:1700,req:'[Bravo arrival] at [one thousand seven hundred feet]',reqNL:'vraag een B-arrival op 1700 ft'}]}]
+};
+for(const k in EX)EX[k].forEach(x=>x.les=+k);
+
+const TIPS={
+ 'Proefoproep':'Roep het station op met je volledige callsign en vraag een radio check op deze frequentie.',
+ 'Eerste oproep':'Eerst de naam van het station, dan je volledige callsign.',
+ 'Start-up blokje':'Type (+ POB op een militair veld), positie, VFR, intentie, ATIS-letter, request start-up.',
+ 'Start-up teruglezen':'Lees start-up approved, baan, QNH en squawk terug, callsign achteraan. Nieuwe ATIS? Bevestig de letter. Zet daarna je transponder.',
+ 'Vliegplanwijziging':'Callsign, change of flight plan, en wat er verandert.',
+ 'Verzoek':'Callsign, request, en je verzoek.',
+ 'Verzoek teruglezen':'Lees de goedkeuring terug, callsign achteraan.',
+ 'Taxi aanvragen':'Vraag om te mogen taxiën.',
+ 'Frequentie teruglezen':'Lees de nieuwe frequentie terug en zet hem daarna in je radio (standby, dan wisselen).',
+ 'Frequentie wissel':'Bevestig, en zet daarna zelf de volgende frequentie.',
+ 'Taxi blokje':'Nieuwe frequentie: station, volledige callsign, positie, request taxi.',
+ 'Taxi teruglezen':'Taxi-instructies lees je woordelijk terug.',
+ 'Klaar voor vertrek':'Meld bij het holding point dat je ready for departure bent.',
+ 'Line-up teruglezen':'Lees de instructie woordelijk terug.',
+ 'Take-off klaring':'Baan, cleared for take-off (en de vertrekroute), callsign.',
+ 'Positiemelding':'Callsign, positie, hoogte.',
+ 'FIC oproep':'Dutch Mil Info wil bij de eerste oproep al je positie horen.',
+ 'FIS blokje':'Type, VFR, van-naar, positie, hoogte, request flight information service. Transponder op 7000 nu je de CTR uit bent.',
+ 'QNH teruglezen':'Lees de QNH terug.',
+ 'Afmelden FIC':'Approaching …, leaving your frequency (of request frequency change).',
+ 'Kruisen blokje':'Type (+ POB bij een militair veld), VFR, van-naar, positie, hoogte, request to cross de CTR via je route.',
+ 'Kruisen teruglezen':'Lees route, hoogte, QNH en squawk terug. Zet daarna je transponder.',
+ 'Informatie vragen':'Type, VFR from …, over …, hoogte, request aerodrome information.',
+ 'Uitwijk melden':'Positie, hoogte, diverting to …, en waarom.',
+ 'Aankomst blokje':'Type, positie, hoogte, VFR, ATIS-letter, for landing (Schiphol: to Schiphol, estimate Victor).',
+ 'Aankomst teruglezen':'Lees arrival, baan, QNH (en squawk) terug.',
+ 'Spoedoproep':'PAN PAN ×3, station, callsign, type, positie, hoogte, VFR, ATIS, probleem, request direct final.',
+ 'Ident':'Bevestig met "identing" en druk op IDENT.',
+ 'Downwind call':'Circuitrichting, downwind, baan en wat je gaat doen.',
+ 'Volgorde bevestigen':'Bevestig je nummer, en of je het verkeer ziet.',
+ 'Instructie teruglezen':'Lees de instructie terug, callsign achteraan.',
+ 'Vraag beantwoorden':'Beantwoord de vraag kort.',
+ 'Orbit klaar':'Meld dat je orbit klaar is.',
+ 'Go-around':'Bevestig meteen dat je doorstart.',
+ 'Final call':'Meld je op final.',
+ 'Base call':'Meld je op threshold base.',
+ 'Klaring teruglezen':'Lees de klaring woordelijk terug.',
+ 'Baan vrij':'Verplichte melding: runway vacated. Op Schiphol direct naar Ground 121.805.',
+ 'Melden bij tussenpunt':'Meld dat je bij het tussenliggende holding point staat.',
+ 'Oversteek aanvragen':'Meld je holding point en vraag toestemming om de baan over te steken.',
+ 'Oversteek teruglezen':'Lees de oversteekklaring en de taxiroute woordelijk terug.',
+ 'Taxi naar parkeerplaats':'Lees de taxi-instructie woordelijk terug.',
+ 'Afmelden':'Meld dat je op je parkeerplaats bent en de motor uitzet.',
+ 'Bevestigen':'Kort bevestigen, callsign achteraan.',
+ 'Verkeer':'Zeg of je het verkeer ziet.',
+ 'Status vragen':'Vraag de status van het gebied.'
+};
+
+/* ---- bouwstenen ---- */
+function mk(x){const L=x.cs.slice(3).split('');const c={S:[],cs:'Papa Hotel '+L.map(k=>PH[k]).join(' '),sh:'Papa '+L.slice(-2).map(k=>PH[k]).join(' '),st:null,sq:null,notes:[]};c.C=`[${c.sh}]`;
+ c.p=(label,alts,o)=>c.S.push(Object.assign({who:'p',label,alts:[].concat(alts),st:c.st,sq:c.sq},o||{}));
+ c.a=text=>c.S.push({who:'a',text,st:c.st});return c}
+function contact(c,st,check){c.st=st;if(check){c.p('Proefoproep',[`[${st[0]}], [${c.cs}], [radio check] ${dig(st[1])}`]);c.a(`${c.cs}, ${st[0]}, read you ${pickS(['five','four'])}`)}else{c.p('Eerste oproep',[`[${st[0]}], [${c.cs}]`]);c.a(`${c.cs}, ${st[0]}`)}}
+function handoff(c,pre,st,approvedOnly){
+ if(approvedOnly){c.a(`${c.sh}, ${pre}frequency change approved`);c.p('Frequentie wissel',[`[frequency change approved], ${c.C}`,`[roger], ${c.C}`])}
+ else{c.a(`${c.sh}, ${pre}contact ${st[0]}, ${dig(st[1])}`);c.p('Frequentie teruglezen',[`${fcrit(st[1])}, ${c.C}`,`${st[0]}, ${fcrit(st[1])}, ${c.C}`])}
+ c.st=st}
+function startup(c,x,mil,intent,depName){
+ const atis=PH[x.atis],rw=dig(x.rwy),q=qnh(),sq=sqCode(),ts=ty(x.t),pob=mil?`, ${dig(x.pob||1)} POB`:'';
+ c.p('Start-up blokje',[`[${c.cs}], ${ts}${pob}, ${x.pos}, [VFR], ${intent}, [information ${atis}], [request start-up]`,`${ts}${pob}, ${x.pos}, [VFR], ${intent}, [information ${atis}], [request start-up], [${c.cs}]`]);
+ const chg=ch(.3),NA=PH[String.fromCharCode((x.atis.charCodeAt(0)-64)%26+65)];
+ c.a(`${c.sh}, ${chg?`information ${NA} is now current`:`information ${atis} correct`}, start-up approved, runway ${rw}${depName?`, expect ${depName}`:''}, QNH ${q}, squawk ${dig(sq)}`);
+ const base=`[start-up approved], [runway ${rw}]${depName?`, expect ${depName}`:''}, [QNH ${q}], [squawk ${dig(sq)}], ${c.C}`;
+ c.p('Start-up teruglezen',chg?[`roger, will listen out [${NA}], ${base}`,`[information ${NA}], ${base}`,`roger [${NA}], ${base}`]:[base]);
+ c.sq=sq}
+function lineup(c,rw,bt){
+ const {sh,C}=c;
+ const lu=()=>{c.a(`${sh}, line up runway ${rw} and wait`);c.p('Line-up teruglezen',[`[line up runway ${rw} and wait], ${C}`,`[line up and wait runway ${rw}], ${C}`])};
+ const b=()=>{c.a(`${sh}, enter and backtrack runway ${rw}, line up and wait`);c.p('Line-up teruglezen',[`[enter and backtrack runway ${rw}], [line up and wait], ${C}`,`[backtrack runway ${rw}], [line up and wait], ${C}`])};
+ const dep=bt?pickS(['bt','hsbt']):pickS(['lu','hs','behind','imm']);
+ if(dep==='lu')lu();else if(dep==='bt')b();
+ else if(dep==='hs'||dep==='hsbt'){c.a(`${sh}, hold short, landing traffic on final`);c.p('Instructie teruglezen',[`[hold short], ${C}`,`[hold short], traffic in sight, ${C}`]);dep==='hs'?lu():b()}
+ else if(dep==='behind'){const t=pickR(['Piper','Cessna','Diamond']);c.a(`${sh}, behind the landing ${t} on short final, line up runway ${rw} behind`);c.p('Line-up teruglezen',[`[behind] landing [${t}], [line up runway ${rw} behind], ${C}`,`[behind] [${t}], [line up runway ${rw} behind], ${C}`])}
+ else{c.a(`${sh}, are you ready for an immediate departure?`);c.p('Vraag beantwoorden',[`[affirm], ${C}`])}
+}
+function taxiOut(c,x,F,O){
+ const {sh,C,cs}=c,rw=dig(x.rwy),tx=F.taxi==='del'?F.del:(F.taxi||F.twr);
+ c.p('Taxi aanvragen',[`${C}, [request taxi]`,`[request taxi], ${C}`]);
+ if(tx!==c.st){handoff(c,'for taxi ',tx);c.p('Taxi blokje',[`[${tx[0]}], [${cs}], ${x.pos}, [request taxi]`,`[${tx[0]}], [${cs}], [request taxi]`])}
+ const hp=O.hold?` [${O.hold}]`:'',via=O.via?` via [${O.via}]`:'',w2=O.w2?`, [hold short of ${O.w2}]`:'';
+ c.a(`${sh}, taxi to holding point ${O.hold?O.hold+' ':''}runway ${rw}${O.via?' via '+O.via:''}${O.w2?', hold short of '+O.w2:''}`);
+ c.p('Taxi teruglezen',[`[taxi to holding point]${hp} [runway ${rw}]${via}${w2}, ${C}`,`[taxi to]${hp} [runway ${rw}]${via}${w2}, ${C}`]);
+ if(ch(.3)){const why=pickR(['Cessna crossing ahead of you','fuel truck crossing ahead of you','Piper taxiing ahead of you']);
+  c.a(`${sh}, hold position, ${why}`);c.p('Instructie teruglezen',[`[hold position], ${C}`,`[hold position], traffic in sight, ${C}`]);
+  c.a(`${sh}, continue taxi`);c.p('Instructie teruglezen',[`[continue taxi], ${C}`])}
+ if(O.w2){c.p('Melden bij tussenpunt',[`${C}, holding short [${O.w2}]`,`${C}, at [${O.w2}]`]);c.a(`${sh}, continue to holding point ${O.hold}`);c.p('Instructie teruglezen',[`[continue to holding point ${O.hold}], ${C}`,`[continue to ${O.hold}], ${C}`])}
+ if(tx!==F.twr){handoff(c,'',F.twr);c.p('Klaar voor vertrek',[`[${F.twr[0]}], [${cs}], at holding point${hp} [runway ${rw}], [ready for departure]`,`[${F.twr[0]}], [${cs}], [ready for departure]`])}
+ else c.p('Klaar voor vertrek',O.hold?[`${C}, at [${O.hold}], [ready for departure]`,`${C}, holding short [${O.hold}], [ready for departure]`,`${C}, [ready for departure] at [${O.hold}]`]:[`${C}, [ready for departure]`,`${C}, at holding point runway [${rw}], [ready for departure]`]);
+ lineup(c,rw,O.bt);
+}
+function taxiIn(c,rw,I,park){
+ const {sh,C}=c;
+ c.p('Baan vrij',[`${C}, [runway ${rw} vacated] at [${I.vac}]`,`${C}, [runway ${rw} vacated] via [${I.vac}]`,`${C}, [vacated] runway [${rw}] at [${I.vac}]`]);
+ if(I.cross){const X=I.cross;
+  c.a(`${sh}, taxi to holding point ${X.hold} via ${X.via}, hold short of ${X.w2}`);
+  c.p('Taxi teruglezen',[`[taxi to holding point ${X.hold}] via [${X.via}], [hold short of ${X.w2}], ${C}`]);
+  c.p('Melden bij tussenpunt',[`${C}, holding short [${X.w2}]`,`${C}, at [${X.w2}]`]);c.a(`${sh}, continue to holding point ${X.hold}`);c.p('Instructie teruglezen',[`[continue to holding point ${X.hold}], ${C}`,`[continue to ${X.hold}], ${C}`]);
+  c.p('Oversteek aanvragen',[`${C}, holding short [${X.hold}], [request] crossing [runway ${rw}]`,`${C}, at [${X.hold}], [request] crossing [runway ${rw}]`,`${C}, [request] [cross runway ${rw}] at [${X.hold}]`]);
+  c.a(`${sh}, cross runway ${rw} at ${X.hold}, taxi to ${park} via ${X.after}, report runway vacated`);
+  c.p('Oversteek teruglezen',[`[cross runway ${rw}] at [${X.hold}], [taxi to ${park}] via [${X.after}], wilco, ${C}`]);
+  c.p('Baan vrij',[`${C}, [runway ${rw} vacated]`]);c.a(`${sh}, roger`);
+ }else{
+  const gw=ch(.25)?', give way to the Cessna from your right':'';
+  c.a(`${sh}, taxi to ${park}${I.via?' via '+I.via:''}${gw}`);
+  c.p('Taxi naar parkeerplaats',[`[taxi to ${park}]${I.via?` via [${I.via}]`:''}${gw?', [give way] to [Cessna]':''}, ${C}`,`[taxi to ${park}]${I.via?` via [${I.via}]`:''}${gw?', [give way], wilco':''}, ${C}`]);
+ }
+ c.p('Afmelden',[`${C}, at ${park}, [switching off]`,`${C}, [switching off]`]);c.a(`${sh}, roger`);
+}
+function landRB(c,rw,vac){return [`[runway ${rw}], [cleared to land]${vac?`, [vacate via ${vac}]`:''}, ${c.C}`,`[${rw}], [cleared to land]${vac?`, [vacate via ${vac}]`:''}, ${c.C}`]}
+
+/* ---- les 1 en 2 ---- */
+function buildL12(x,full){
+ const F=FLD[x.f],c=mk(x),{sh,C}=c,rw=dig(x.rwy),hdg=+x.rwy*10,circ=F.circ[x.rwy]||'';
+ contact(c,F.del,x.check);startup(c,x,0,x.it,'');
+ if(!full)return c;
+ taxiOut(c,x,F,TAXI[x.f].out(x.ap,x.rwy));
+ c.a(`${sh}, ${wind(hdg)}, runway ${rw}, cleared for take-off`);
+ c.p('Take-off klaring',[`[runway ${rw}], [cleared for take-off], ${C}`,`[${rw}], [cleared for take-off], ${C}`]);
+ const I=TAXI[x.f].inn(x.ap,x.rwy);
+ const rounds=Array(DIFF==='easy'?1:rnd(1,2)).fill(false).concat([true]);let ga=false;
+ for(let r=0;r<rounds.length;r++){
+  const last=rounds[r];
+  const dw=cc=>last?[`${C}, [${cc}downwind runway ${rw}], [full stop]`,`${C}, [${cc}downwind runway ${rw}] for [full stop]`]:[`${C}, [${cc}downwind runway ${rw}] for [touch-and-go]`];
+  c.p('Downwind call',circ==='lefthand'?[...dw('lefthand '),...dw('')]:dw(circ?circ+' ':''));
+  const v=last?pickS(['n1','n2']):pickS(['n1','n2','n3','ext','orb']);
+  if(v==='n1'){c.a(`${sh}, number one, report final`);c.p('Volgorde bevestigen',[`[number one], [wilco], ${C}`])}
+  else if(v==='n2'){c.a(`${sh}, number two, follow the Cessna on final`);c.p('Volgorde bevestigen',[`[number two], [Cessna in sight], ${C}`,`[number two], [wilco], ${C}`,`[number two], [traffic in sight], ${C}`])}
+  else if(v==='n3'){c.a(`${sh}, number three, follow the Piper on base`);c.p('Volgorde bevestigen',[`[number three], [Piper in sight], ${C}`,`[number three], [wilco], ${C}`,`[number three], [traffic in sight], ${C}`])}
+  else if(v==='ext'){c.a(`${sh}, extend downwind, number two, I will call your base`);c.p('Instructie teruglezen',[`[extend downwind], [number two], ${C}`,`[extend downwind], [number two], wilco, ${C}`]);c.a(`${sh}, turn base now, report final`);c.p('Instructie teruglezen',[`[turning base], wilco, ${C}`])}
+  else{const d=pickR(['lefthand','righthand']);c.a(`${sh}, number two, make a ${d} orbit for spacing, report orbit completed`);c.p('Instructie teruglezen',[`[number two], [${d} orbit], wilco, ${C}`]);c.p('Orbit klaar',[`${C}, [orbit completed]`,`[orbit completed], ${C}`]);c.a(`${sh}, roger, report final`);c.p('Instructie teruglezen',[`[wilco], ${C}`])}
+  c.p('Final call',[`${C}, [final] runway [${rw}]`]);
+  if(!last&&!ga&&ch(.2)){ga=true;c.a(`${sh}, go around, I say again, go around, vehicle on the runway`);c.p('Go-around',[`[going around], ${C}`]);rounds.splice(r+1,0,false);continue}
+  if(last){c.a(`${sh}, ${wind(hdg)}, runway ${rw}, cleared to land, vacate via ${I.vac}`);c.p('Klaring teruglezen',landRB(c,rw,I.vac))}
+  else{c.a(`${sh}, ${wind(hdg)}, runway ${rw}, cleared touch-and-go`);c.p('Klaring teruglezen',[`[runway ${rw}], [cleared touch-and-go], ${C}`,`[${rw}], [cleared touch-and-go], ${C}`])}
+ }
+ taxiIn(c,rw,I,x.park);
+ return c;
+}
+
+/* ---- les 3 t/m 6 ---- */
+function ficCall(c,x,fic,pos,from,to){
+ const {cs,sh,C}=c,dmi=fic===FIC.DMI;c.st=fic;
+ c.p('FIC oproep',dmi?[`[${fic[0]}], [${cs}], over ${cw(pos)}`,`[${fic[0]}], [${cs}], position ${cw(pos)}`]:[`[${fic[0]}], [${cs}]`]);
+ c.a(`${cs}, ${fic[0]}`);
+ const body=`${ty(x.t)}, [VFR], from ${from} to ${to}, position ${cw(pos)}, [${A(x.alt||1500)}], [request flight information service]`;
+ c.p('FIS blokje',[`[${cs}], ${body}`,`${body}, [${cs}]`]);
+ const q=qnh();c.a(`${sh}, roger, QNH ${q}, flight information service`);c.p('QNH teruglezen',[`[QNH ${q}], ${C}`]);
+ if(ch(.35)){c.a(`${sh}, ${pickR(['multiple gliders in your vicinity, keep a sharp look-out','traffic at your two o\'clock, three miles, five hundred feet below, opposite direction','parachute jumping in progress ten miles ahead of you'])}`);c.p('Verkeer',[`[roger], ${C}`,`[traffic in sight], ${C}`,`[looking out], ${C}`])}
+}
+function leaveFic(c,at,next){c.p('Afmelden FIC',[`${c.C}, approaching ${cw(at)}, [leaving your frequency]`,`${c.C}, approaching ${cw(at)}, [request frequency change]`]);handoff(c,'roger, ',next,DIFF==='hard'&&coin(.4))}
+function cross(c,x,L,T){
+ const {cs,sh,C}=c,pob=T[2]?`, ${dig(x.pob||1)} POB`:'',ctr=L.ctr||`the ${T[0].replace(' Tower','')} CTR`;
+ c.st=T;c.p('Eerste oproep',[`[${T[0]}], [${cs}]`]);c.a(`${cs}, ${T[0]}`);
+ const body=`${ty(x.t)}${pob}, [VFR], from ${FLD[x.f].n} to ${x.to}, position ${cw(L.at)}, [${A(x.alt||1500)}], [request] to [cross] ${ctr} ${L.route} at [${A(L.alt)}]`;
+ c.p('Kruisen blokje',[`[${cs}], ${body}`,`${body}, [${cs}]`]);
+ const cAlt=ch(.4)?Math.max(700,L.alt-300):L.alt,q=qnh(),sq=sqCode();
+ c.a(`${sh}, crossing ${ctr} approved via requested route, maintain ${A(cAlt)}, QNH ${q}, squawk ${dig(sq)}, report ${L.pts[0]}`);
+ c.p('Kruisen teruglezen',[`[crossing] ${ctr} [approved] via requested route, [maintain ${A(cAlt)}], [QNH ${q}], [squawk ${dig(sq)}], wilco, ${C}`,`[crossing] [approved] via requested route at [${A(cAlt)}], [QNH ${q}], [squawk ${dig(sq)}], wilco, ${C}`]);
+ c.sq=sq;
+ c.p('Positiemelding',[`${C}, position ${cw(L.pts[0])}, [${A(cAlt)}], [entering] the CTR`,`${C}, ${cw(L.pts[0])}, [${A(cAlt)}], [entering] the CTR`]);
+ if(T[2]&&ch(.35)){c.a(`${sh}, formation of four Chinooks approaching the field from the northwest at one thousand feet, report in sight`);c.p('Verkeer',[`[Chinooks in sight], ${C}`,`[traffic in sight], ${C}`,`[looking out], ${C}`]);c.a(`${sh}, maintain visual separation`);c.p('Instructie teruglezen',[`[wilco], ${C}`,`[maintain visual separation], ${C}`])}
+ for(let i=1;i<L.pts.length;i++){const last=i===L.pts.length-1,pt=L.pts[i];
+  c.a(`${sh}, roger, report ${last?'leaving the CTR':pt}`);c.p('Instructie teruglezen',[`[wilco], ${C}`]);
+  c.p('Positiemelding',last?[`${C}, [leaving the CTR] at ${cw(pt)}, [${A(cAlt)}]`,`${C}, ${cw(pt)}, [${A(cAlt)}], [leaving the CTR]`]:[`${C}, ${cw(pt)}, [${A(cAlt)}]`,`${C}, position ${cw(pt)}, [${A(cAlt)}]`])}
+ c.a(`${sh}, roger, frequency change approved`);c.p('Frequentie wissel',[`[frequency change approved], ${C}`]);
+ c.sq='7000';c.lastPos=L.pts[L.pts.length-1];
+}
+function unc(c,x,L){
+ const {cs,sh,C}=c,R=L.r;c.st=R;
+ c.p('Eerste oproep',[`[${R[0]}], [${cs}]`]);c.a(`${cs}, ${R[0]}`);
+ const body=`${ty(x.t)}, [VFR] from ${FLD[x.f].n}, over ${cw(L.at)}, [${A(x.alt||1500)}], [request aerodrome information]`;
+ c.p('Informatie vragen',[`[${cs}], ${body}`,`${body}, [${cs}]`]);
+ c.a(`${sh}, ${L.field} is closed due to ${pickR(['a disabled aircraft on the runway','a waterlogged runway','runway maintenance'])}`);
+ c.p('Bevestigen',[`[roger], ${C}`,`[roger], [diverting] to ${L.alt}, ${C}`]);
+ c.p('Afmelden',[`${C}, [diverting] to ${L.alt}, [leaving your frequency]`,`${C}, [leaving your frequency]`]);c.a(`${sh}, roger`);
+ if(L.inform){const fic=FIC[L.inform],dmi=fic===FIC.DMI;c.st=fic;
+  c.p('FIC oproep',dmi?[`[${fic[0]}], [${cs}], over ${cw(L.at)}`,`[${fic[0]}], [${cs}], position ${cw(L.at)}`]:[`[${fic[0]}], [${cs}]`]);c.a(`${cs}, ${fic[0]}`);
+  c.p('Uitwijk melden',[`${C}, position ${cw(L.at)}, [${A(x.alt||1500)}], [diverting] to ${L.alt} due to ${L.field} closed`,`${C}, [diverting] to ${L.alt}, ${L.field} closed, position ${cw(L.at)}, [${A(x.alt||1500)}]`]);
+  const q=qnh();c.a(`${sh}, roger, diverting to ${L.alt}, QNH ${q}`);c.p('QNH teruglezen',[`[QNH ${q}], ${C}`]);}
+}
+function arrival(c,x,L){
+ const F=FLD[L.f],T=F.twr,{cs,sh,C}=c,rw=dig(L.rwy),atis=PH[L.atis],ts=ty(x.t),am=L.f==='EHAM',circ=F.circ[L.rwy]||'';
+ const pob=F.mil?`, ${dig(x.pob||1)} POB`:'',R=L.route?F.arr[L.route]:null;
+ let pts=L.pts||(R?R[0]:[]),alt=L.alt||(R?R[1]:1500),rname=L.rname||(L.route?`${PH[L.route]} arrival`:'');
+ if(L.sector){pts=['the Amsterdam sector'];alt=800;rname='arrival via the Amsterdam sector'}
+ c.st=T;
+ const park=L.ap?PARK[L.f][L.ap]:(am?'the Kilo apron':'the apron');
+ const land=()=>{
+  const w=wind(+L.rwy*10),TX=L.ap&&TAXI[L.f]?TAXI[L.f].inn(L.ap,L.rwy):null;
+  if(am){c.a(`${sh}, ${w}, runway ${rw}, cleared to land`);c.p('Klaring teruglezen',landRB(c,rw,''));
+   const G=['Schiphol Ground','121.805'],ex=L.rwy==='22'?'Golf four':'Golf three';c.st=G;
+   c.p('Baan vrij',[`[Schiphol Ground], [${cs}], [runway ${rw} vacated] at [${ex}]`,`[Ground], [${cs}], [runway ${rw} vacated] at [${ex}]`]);
+   c.a(`${sh}, taxi to the Kilo apron via Golf`);c.p('Taxi teruglezen',[`[taxi to the Kilo apron] via [Golf], ${C}`]);
+   c.p('Afmelden',[`${C}, at the Kilo apron, [switching off]`,`${C}, [switching off]`]);c.a(`${sh}, roger`);return}
+  if(TX){c.a(`${sh}, ${w}, runway ${rw}, cleared to land, vacate via ${TX.vac}`);c.p('Klaring teruglezen',landRB(c,rw,TX.vac));taxiIn(c,rw,TX,park);return}
+  c.a(`${sh}, ${w}, runway ${rw}, cleared to land`);c.p('Klaring teruglezen',landRB(c,rw,''));
+  c.p('Baan vrij',[`${C}, [runway ${rw} vacated]`,`${C}, [vacated] runway [${rw}]`]);
+  c.a(`${sh}, taxi to the apron`);c.p('Taxi naar parkeerplaats',[`[taxi to the apron], ${C}`]);
+  c.p('Afmelden',[`${C}, at the apron, [switching off]`,`${C}, [switching off]`]);c.a(`${sh}, roger`);
+ };
+ if(L.urg){
+  c.p('Spoedoproep',[`[PAN PAN], [PAN PAN], [PAN PAN], [${T[0]}], [${cs}], ${ts}${pob}, position ${cw(L.at)}, ${A(x.alt||1500)}, [VFR], [information ${atis}], [${L.urg}], [request direct final] runway [${rw}]`]);
+  const q=qnh();c.a(`${sh}, roger, urgency call received at time ${utc()}, information ${atis} correct, proceed direct to final runway ${rw}, report final, QNH ${q}`);
+  c.p('Klaring teruglezen',[`[direct final runway ${rw}], wilco, [QNH ${q}], ${C}`,`[proceed direct to final runway ${rw}], wilco, [QNH ${q}], ${C}`]);
+  c.p('Final call',[`${C}, [final] runway [${rw}]`]);land();return}
+ c.p('Eerste oproep',[`[${T[0]}], [${cs}]`]);c.a(`${cs}, ${T[0]}`);
+ let body;
+ if(am&&!L.div){const mm=String((new Date().getMinutes()+12)%60).padStart(2,'0');c.notes.push(`Je schatting voor Victor: minuut ${mm} (zeg "estimate Victor ${mm.split('').join(' ')}").`);
+  body=`${ts}, [VFR], to Schiphol, [estimate Victor ${dig(mm)}], [information ${atis}], [for landing]${L.sector?', [request] arrival via the [Amsterdam sector]':''}`}
+ else body=`${ts}${pob}, position ${cw(L.at)}, [${A(x.alt||1500)}], [VFR]${L.div?`, from ${FLD[x.f].n} to ${x.to}, [diverting] to ${F.n}`:''}, [information ${atis}], [for landing]${L.req?', request '+L.req:''}`;
+ c.p('Aankomst blokje',[`[${cs}], ${body}`,`${body}, [${cs}]`]);
+ const q=qnh(),chg=ch(.25),NA=PH[String.fromCharCode((L.atis.charCodeAt(0)-64)%26+65)],sq=am?sqCode():null;
+ let atc=`${sh}, ${chg?`information ${NA} is now current`:`information ${atis} correct`}, `;
+ if(am)atc+=`${rname}${L.sector?' approved':''}, ${circ} circuit runway ${rw}, QNH ${q}, squawk ${dig(sq)}`;
+ else atc+=`${rname}${L.req?` at ${A(alt)} approved`:''}, runway ${rw}, QNH ${q}`;
+ c.a(atc);
+ const base=`[${rname}]${L.req?` at [${A(alt)}]`:''}, ${am?circ+' circuit ':''}[runway ${rw}], [QNH ${q}]${sq?`, [squawk ${dig(sq)}]`:''}, ${C}`;
+ c.p('Aankomst teruglezen',chg?[`[information ${NA}], ${base}`,`roger, will listen out [${NA}], ${base}`]:[base]);
+ if(sq)c.sq=sq;
+ const aw=A(alt);
+ c.p('Positiemelding',[`${C}, position ${cw(pts[0])}, [${aw}]`,`${C}, ${cw(pts[0])}, [${aw}]`]);
+ if(am){c.a(`${sh}, squawk ident`);c.p('Ident',[`[identing], ${C}`,`[squawk ident], ${C}`],{ident:1});c.a(`${sh}, radar identified`);c.p('Bevestigen',[`[roger], ${C}`])}
+ if(pts.length>1){const lp=pts[pts.length-1];c.a(`${sh}, report ${lp}`);c.p('Instructie teruglezen',[`[wilco], ${C}`]);c.p('Positiemelding',[`${C}, position ${cw(lp)}, [${aw}]`,`${C}, ${cw(lp)}, [${aw}]`])}
+ if(am){const n=pickS(['one','two']);c.a(`${sh}, number ${n}, report threshold base ${rw}`);c.p('Volgorde bevestigen',[`[number ${n}], wilco, ${C}`]);c.p('Base call',[`${C}, [threshold base] [${rw}]`,`${C}, ${circ} [threshold base] runway [${rw}]`])}
+ else{c.a(`${sh}, join downwind runway ${rw}, report downwind`);c.p('Instructie teruglezen',[`[join downwind runway ${rw}], wilco, ${C}`,`[wilco], ${C}`]);
+  c.p('Downwind call',[`${C}, [downwind runway ${rw}]`,`${C}, ${circ} [downwind runway ${rw}]`]);
+  if(pickS(['n1','n2'])==='n1'){c.a(`${sh}, number one, report final`);c.p('Volgorde bevestigen',[`[number one], [wilco], ${C}`])}
+  else{c.a(`${sh}, number two, follow the Cessna on final`);c.p('Volgorde bevestigen',[`[number two], [Cessna in sight], ${C}`,`[number two], [wilco], ${C}`,`[number two], [traffic in sight], ${C}`])}
+  c.p('Final call',[`${C}, [final] runway [${rw}]`])}
+ land();
+}
+function buildX(x){
+ const F=FLD[x.f],c=mk(x),{sh,C}=c;
+ contact(c,F.del,x.check);
+ const D=x.dpx?{pts:x.dpx.pts,alt:x.dpx.alt,name:''}:{pts:F.dep[x.dep][0],alt:x.depAlt||F.dep[x.dep][1],name:`${PH[x.dep]} departure`};
+ startup(c,x,F.mil,`to ${x.to}`,D.name);
+ if(x.fpl){c.p('Vliegplanwijziging',[`${C}, [change of flight plan], ${x.fpl}`,`[change of flight plan], ${x.fpl}, ${C}`]);c.a(`${sh}, roger`)}
+ const rq=x.dpx||x.req;
+ if(rq){c.p('Verzoek',[`${C}, [request] ${rq.say}`,`[request] ${rq.say}, ${C}`]);c.a(`${sh}, ${rq.atc}`);c.p('Verzoek teruglezen',[`${rq.rb}, ${C}`])}
+ let O=TAXI[x.f]&&x.ap?TAXI[x.f].out(x.ap,x.rwy):{hold:'',via:''};
+ if(x.req&&x.req.hold)O={hold:x.req.hold,via:O.via||''};
+ taxiOut(c,x,F,O);
+ const rw=dig(x.rwy);
+ c.a(`${sh}, ${wind(+x.rwy*10)}, runway ${rw}, cleared for take-off${D.name?', '+D.name:''}, report ${D.pts[0]}`);
+ c.p('Take-off klaring',[`[runway ${rw}], [cleared for take-off]${D.name?`, [${D.name}]`:''}, wilco, ${C}`,`[${rw}], [cleared for take-off]${D.name?`, [${D.name}]`:''}, wilco, ${C}`]);
+ const aw=A(D.alt),lp=D.pts[D.pts.length-1];
+ c.p('Positiemelding',[`${C}, position ${cw(D.pts[0])}, [${aw}]`,`${C}, ${cw(D.pts[0])}, [${aw}]`]);
+ if(D.pts.length>1){c.a(`${sh}, roger, report ${lp}`);c.p('Instructie teruglezen',[`[wilco], ${C}`]);c.p('Positiemelding',[`${C}, position ${cw(lp)}, [${aw}], [leaving the CTR]`,`${C}, ${cw(lp)}, [${aw}], [leaving the CTR]`])}
+ const fic=FIC[x.fic];
+ handoff(c,'roger, ',fic,DIFF==='hard'?coin(.5):coin(.25));
+ c.sq='7000';
+ ficCall(c,x,fic,x.ficAt||lp,F.n,x.to);
+ if(x.les===3)return c;
+ if(x.status){c.p('Status vragen',[`${C}, [request status] of [${x.status}]`,`[request status] of [${x.status}], ${C}`]);c.a(`${sh}, standby`);c.p('Bevestigen',[`[standing by], ${C}`,`[roger], ${C}`]);const act=coin(.5);c.a(`${sh}, ${x.status} is ${act?'active':'not active'}`);c.p('Bevestigen',[`[${x.status}] [${act?'active':'not active'}], ${C}`,`[roger], ${x.status} ${act?'active':'not active'}, ${C}`])}
+ let onFic=true;
+ for(const L of x.legs){
+  if(L.k==='handover'){const nf=FIC[L.to];c.a(`${sh}, contact ${nf[0]}, ${dig(nf[1])}`);c.p('Frequentie teruglezen',[`${fcrit(nf[1])}, ${C}`]);ficCall(c,x,nf,L.at,F.n,x.to)}
+  else if(L.k==='cross'){const T=TW[L.tw];if(onFic)leaveFic(c,L.at,T);cross(c,x,L,T);onFic=false}
+  else if(L.k==='fic'){ficCall(c,x,FIC[L.fic],c.lastPos,F.n,x.to);onFic=true}
+  else if(L.k==='unc'){if(onFic)leaveFic(c,L.at,L.r);unc(c,x,L);onFic=!!L.inform}
+  else if(L.k==='arr'){const AF=FLD[L.f];if(onFic)leaveFic(c,L.at,AF.twr);arrival(c,x,L)}
+ }
+ return c;
+}
+function sitText(x){
+ const F=FLD[x.f];
+ if(x.les<=2)return `${x.t} ${x.cs} op ${F.n}, ${x.pn}. ${x.d}. Baan ${x.rwy} in gebruik, ATIS ${x.atis}. Roep ${F.del[0]} (${F.del[1]}) op${x.check?' met een proefoproep':''}.`+(x.les===2?' Daarna taxi, take-off, touch-and-goes en een volledige landing.':'');
+ let s=`${x.t} ${x.cs} op ${F.n} (${x.pn}), VFR naar ${x.to}${F.mil?`, ${x.pob||1} POB`:''}. Baan ${x.rwy}, ATIS ${x.atis}. Roep ${F.del[0]} (${F.del[1]}) op${x.check?' met een proefoproep':''}.`;
+ if(x.fplNL)s+=` Geef na de start-up door: ${x.fplNL}.`;
+ if(x.reqNL)s+=` Na de start-up: ${x.reqNL}.`;
+ s+=` Na de CTR: ${FIC[x.fic][0]} (${FIC[x.fic][1]}).`;
+ if(x.statusNL)s+=` Vraag daar de status van ${x.statusNL}.`;
+ if(x.les===3)return s+' De oefening eindigt na je aanmelding bij de FIC.';
+ for(const L of x.legs){
+  if(L.k==='handover')s+=` Boven ${L.at} stuurt de FIC je door naar ${FIC[L.to][0]}.`;
+  if(L.k==='cross'){const T=TW[L.tw];s+=` Bij ${L.at}: ${T[0]} (${T[1]}), kruis de CTR ${L.routeNL} op ${L.alt} ft.`}
+  if(L.k==='fic')s+=` Daarna weer ${FIC[L.fic][0]} (${FIC[L.fic][1]}).`;
+  if(L.k==='unc')s+=` Bij ${L.at}: ${L.r[0]} (${L.r[1]}). Is het veld dicht, wijk dan uit naar ${L.alt}${L.inform?` en meld dat eerst aan ${FIC[L.inform][0]}`:''}.`;
+  if(L.k==='arr'){const AF=FLD[L.f];s+=` Bij ${L.at}: ${AF.twr[0]} (${AF.twr[1]})${L.urg?`, met een spoedoproep (${L.urgNL})`:''}${L.reqNL?`, ${L.reqNL}`:''}. Baan ${L.rwy}, ATIS ${L.atis}.`}
+ }
+ return s;
+}
+
+/* ---- tekstvergelijking ---- */
+const SYN={alpha:'alfa',juliet:'juliett',juliette:'juliett',whiskey:'whisky',tree:'three',fife:'five',niner:'nine',to:'two',too:'two',for:'four',fower:'four',wilko:'wilco',hotell:'hotel',pen:'pan',pam:'pan',pann:'pan',x:'x'};
+const STEM={holding:'hold',holden:'hold',holds:'hold',vacated:'vacate',vacating:'vacate',vacates:'vacate',vacation:'vacate',vacant:'vacate',vacuated:'vacate',evacuated:'vacate',vaccinated:'vacate',vacations:'vacate',squawking:'squawk',squak:'squawk',squark:'squawk',squawked:'squawk',identing:'ident',identifying:'ident',identified:'ident',continuing:'continue',climbing:'climb',descending:'descend',lining:'line',lined:'line',crossing:'cross',entering:'enter',leaving:'leave',turning:'turn',maintaining:'maintain',going:'go',extending:'extend',following:'follow',giving:'give',completed:'complete',standing:'stand',diverting:'divert',approaching:'approach',requesting:'request',backtracking:'backtrack',readback:'read'};
+const STOP=new Set(['the','a','an','uh','um','eh','ehm','euh','uhm','and']);
+const SPLIT={startup:['start','up'],takeoff:['take','off'],touchandgo:['touch','and','go'],lineup:['line','up'],panpan:['pan','pan']};
+const MERGE=[[['x','ray'],'xray'],[['left','hand'],'lefthand'],[['right','hand'],'righthand'],[['q','n','h'],'qnh'],[['v','f','r'],'vfr'],[['will','co'],'wilco'],[['wil','co'],'wilco'],[['vacate','it'],'vacate'],[['vacate','ed'],'vacate'],[['hold','in'],'hold'],[['hold','ing'],'hold'],[['e','e','t'],'eet'],[['c','t','r'],'ctr'],[['p','o','b'],'pob'],[['t','r','a'],'tra'],[['t','s','a'],'tsa'],[['a','t','i','s'],'atis']];
+function normW(w){w=w.toLowerCase().replace(/[^a-z0-9]/g,'');if(!w||STOP.has(w))return null;w=SYN[w]||w;return STEM[w]||w}
+function normT(s){
+ s=s.replace(/\bP\.?\s?H\s?-?\s?([A-Za-z]{3})\b/g,(m,a)=>' papa hotel '+[...a.toUpperCase()].map(k=>PH[k]).join(' ')+' ');
+ s=s.toLowerCase().replace(/(\d),(\d{3})/g,'$1$2').replace(/\b(\d{3,5})\s*(feet|ft|foot)\b/g,(m,n)=>+n%100===0?' '+A(n)+' ':m).replace(/(\d)[.,](\d)/g,'$1 decimal $2').replace(/\d/g,d=>' '+DG[d]+' ').replace(/[-\/]/g,' ').replace(/[^a-z\s]/g,' ');
+ let t=[];for(const w of s.split(/\s+/).filter(Boolean))t.push(...(SPLIT[w]||[w]));
+ const o=[];for(let i=0;i<t.length;i++){let hit=0;for(const[m,r]of MERGE){if(m.every((x,j)=>t[i+j]===x)){o.push(r);i+=m.length-1;hit=1;break}}if(!hit)o.push(t[i])}
+ for(let i=0;i<o.length;i++)if(/^[a-z]$/.test(o[i])&&DG.includes(o[i+1]))o[i]=PH[o[i].toUpperCase()].toLowerCase();
+ return o.map(normW).filter(Boolean);
+}
+function parseExp(str){const u=[];let crit=false;
+ for(const m of str.match(/\[|\]|[^\s\[\]-]+|[\s-]+/g)||[]){
+  if(m==='[')crit=true;else if(m===']')crit=false;
+  else if(/^[\s-]+$/.test(m))u.push({sep:m});
+  else u.push({disp:m,tok:normW(m),crit})}
+ return u}
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+const eq=(a,b)=>a===b||(a.length>=5&&b.length>=5&&lev(a,b)<=(Math.max(a.length,b.length)>=8?2:1));
+function score(alt,T,loose){
+ const U=parseExp(alt),Ex=U.filter(x=>x.tok),n=Ex.length,m=T.length,D=Array.from({length:n+1},()=>new Array(m+1).fill(0)),used=new Array(m).fill(false);
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=eq(Ex[i].tok,T[j])?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+ let i=0,j=0;while(i<n&&j<m){if(eq(Ex[i].tok,T[j])){Ex[i].ok=1;used[j]=true;i++;j++}else if(D[i+1][j]>=D[i][j+1])i++;else j++}
+ if(loose)for(const e of Ex){if(e.ok)continue;const k=T.findIndex((t,q)=>!used[q]&&eq(e.tok,t));if(k>=0){used[k]=true;e.ok=1;e.ord=1}}
+ const ok=Ex.filter(x=>x.ok).length,cm=Ex.filter(x=>x.crit&&!x.ok),ratio=n?ok/n:0;
+ return{U,ratio,cm,pass:!cm.length&&ratio>=THR[DIFF]};
+}
+const showExp=(U,marked)=>U.map(x=>x.sep!==undefined?esc(x.sep):!x.tok?`<span class="n">${esc(x.disp)}</span>`:marked?`<span class="${x.ok?(x.ord?'ord':'ok'):x.crit?'bad':'miss'}">${esc(x.disp)}</span>`:x.crit?`<b>${esc(x.disp)}</b>`:esc(x.disp)).join('');
+
+/* ---- radio en transponder ---- */
+let comA='118.000',comS='118.000',sqA='2000',sqS='7000',identAt=0;
+function normFreq(v){v=String(v).replace(',','.').replace(/[^\d.]/g,'');if(!v.includes('.')&&v.length>3)v=v.slice(0,3)+'.'+v.slice(3);const f=parseFloat(v);if(!(f>=118&&f<137))return null;return f.toFixed(3)}
+function radioUI(){$('#comA').textContent=comA;$('#sqA').textContent=sqA;if(document.activeElement!==$('#comS'))$('#comS').value=comS;if(document.activeElement!==$('#sqS'))$('#sqS').value=sqS}
+function takeComS(){const f=normFreq($('#comS').value);if(f)comS=f;$('#comS').value=comS}
+function swapCom(){takeComS();[comA,comS]=[comS,comA];radioUI()}
+function takeSqS(){const v=$('#sqS').value.replace(/[^0-7]/g,'').slice(0,4);if(v.length===4)sqS=v;$('#sqS').value=sqS}
+function swapSq(){takeSqS();[sqA,sqS]=[sqS,sqA];radioUI();if(pend&&pend.kind==='sq')retryPend()}
+
+/* ---- spraak ---- */
+let tts,dict,listening=false,buf='',partial='',checked=true,bv=[];
+const CV=['buttery','airy','glassy','rounded'];
+function vscore(v){let n=0;if(/en-GB/i.test(v.lang))n+=2;if(/male|george|ryan|arthur|oliver|thomas|daniel|guy|david|james|fred|alex/i.test(v.name)&&!/female/i.test(v.name))n+=4;if(/google uk english male/i.test(v.name))n+=5;return n}
+function fillVoices(){
+ try{bv='speechSynthesis' in window?speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)):[]}catch(e){bv=[]}
+ const sel=$('#voice');let saved='';try{saved=localStorage.getItem('rt-voice')||''}catch(e){}
+ const opts=bv.map(v=>`<option value="b:${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`);
+ if(!opts.length){sel.innerHTML='<option value="">standaard</option>';return}
+ const keep=sel.value||saved;sel.innerHTML=opts.join('');
+ if(keep&&[...sel.options].some(o=>o.value===keep)){sel.value=keep;return}
+ if(bv.length){const b=bv.slice().sort((a,k)=>vscore(k)-vscore(a))[0];sel.value='b:'+b.name}
+}
+function say(text){
+ const rate=+$('#rate').value,v=$('#voice').value||'';
+ if('speechSynthesis' in window)return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const o=bv.find(k=>'b:'+k.name===v);if(o){u.voice=o;u.lang=o.lang}else u.lang='en-GB';u.rate=rate;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,25000)}catch(e){res()}});
+ return new Promise(r=>setTimeout(r,500));
+}
+function hush(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function micUI(){
+ const dis=!cur()||dict===undefined;
+ for(const id of ['#mic','#mic2']){const m=$(id);m.classList.toggle('rec',listening);m.disabled=dis}
+ $('#miclbl').textContent=dict===undefined?(running?'Spraakmodel laden…':'Druk eerst op Start'):!dict?'Tik hier, dan de microfoon op je toetsenbord':listening?'Luistert… druk om te stoppen':'Druk en spreek je call';
+ lamp(listening?'tx':null);
+}
+function startDict(){
+ hush();buf='';partial='';checked=false;$('#live').textContent='…';$('#fb').innerHTML='';pend=null;
+ listening=true;micUI();
+ dict.start().catch(e=>{listening=false;micUI();const k=e&&(e.code||e.reason||e.message)||e;$('#live').textContent=k==='not_granted'?'Geen toegang tot de microfoon. Typ je zin hieronder.':'Microfoon start niet. Probeer opnieuw of typ je zin.'});
+}
+async function stopDict(){try{await dict.stop()}catch(e){}listening=false;micUI();finishDict()}
+function finishDict(){if(checked)return;checked=true;const t=(buf+' '+partial).trim();if(t){$('#txt').value=t;check(t)}else $('#live').textContent='Niets gehoord. Probeer opnieuw.'}
+function liveTxt(){$('#live').textContent=(buf+' '+partial).trim()||'…'}
+function micClick(){if(!cur())return;if(!dict){const t=$('#txt');t.value='';$('#fb').innerHTML='';t.focus();t.scrollIntoView({block:'center',behavior:'smooth'});return}listening?stopDict():startDict()}
+let autoT=0,lastAuto='';
+function autoCheck(){clearTimeout(autoT);if(dict)return;const v=$('#txt').value.trim();if(!v||v===lastAuto)return;autoT=setTimeout(()=>{const w=$('#txt').value.trim();if(w&&w!==lastAuto){lastAuto=w;check(w)}},1800)}
+
+/* ---- verloop ---- */
+let x,steps=[],idx=0,lastATC='',tries=0,stats={n:0,first:0},running=false,pend=null,stepAt=0;
+const cur=()=>steps[idx]&&steps[idx].who==='p'&&running?steps[idx]:null;
+function lamp(s){$('#lamp').className='lamp'+(s?' '+s:'')}
+function addLog(who,text,extra,st){
+ const li=document.createElement('li');li.className=who;
+ if(who==='a'){li.innerHTML=`<div class="who">${esc(st?st[0]:'')}</div><div class="t${$('#subs').checked?'':' hid'}">${esc(text)}</div>`;li.querySelector('.t').onclick=e=>e.target.classList.remove('hid')}
+ else li.innerHTML=`<div class="who">Jij · ${esc(extra)}</div><div>${esc(text)}</div>`;
+ $('#log').appendChild(li);li.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+async function advance(){
+ micUI();
+ while(running&&idx<steps.length&&steps[idx].who==='a'){
+  const s=steps[idx];lastATC=s.text;addLog('a',s.text,'',s.st);
+  $('#status').textContent='Verkeersleider spreekt…';lamp('on');$('#lbl').textContent='Luister…';$('#tip').textContent='';
+  await new Promise(r=>setTimeout(r,500));await say(s.text);lamp(null);idx++;
+ }
+ if(!running)return;
+ if(idx>=steps.length)return done();
+ const s=steps[idx];tries=0;pend=null;stepAt=Date.now();
+ $('#lbl').textContent=s.label;$('#tip').textContent=DIFF==='hard'?'':(TIPS[s.label]||'');
+ $('#status').textContent='Jouw beurt';$('#fb').innerHTML='';$('#txt').value='';$('#live').textContent='';
+ micUI();
+}
+function check(text){
+ const s=cur();if(!s||!text.trim())return;
+ takeComS();
+ if(comA!==s.st[1]){tries++;$('#fb').innerHTML=`<div class="res no">Geen antwoord</div><div class="note">Je zendt op ${esc(comA)} MHz en niemand reageert. Staat je radio op de goede frequentie? Zet hem in standby en wissel met ⇄.</div>`;return}
+ const T=normT(text),loose=DIFF!=='hard';let best=null;
+ for(const a of s.alts){const r=score(a,T,loose);if(!best||(r.pass&&!best.pass)||(r.pass===best.pass&&r.ratio>best.ratio))best=r}
+ tries++;const pct=Math.round(best.ratio*100);
+ if(best.pass){
+  if(s.sq&&sqA!==s.sq){pend={kind:'sq',text};
+   $('#fb').innerHTML=`<div class="res no">Call goed, transponder niet</div><div class="exp">${showExp(best.U,1)}</div><div class="note">Je transponder staat op ${esc(sqA)}. Welke code hoort erbij? Zet hem in standby en wissel; dan gaat het vanzelf verder.</div><div class="btns"><button id="anyway">Toch goed rekenen</button></div>`;
+   $('#anyway').onclick=()=>accept(text,'zelf goed gerekend');return}
+  if(s.ident&&identAt<stepAt){pend={kind:'id',text};
+   $('#fb').innerHTML=`<div class="res no">Druk nu op IDENT</div><div class="exp">${showExp(best.U,1)}</div><div class="note">Je call klopt. Druk op de IDENT-knop van je transponder.</div>`;return}
+  if(tries===1)stats.first++;
+  $('#fb').innerHTML=`<div class="res ok">Goed (${pct}%)</div><div class="exp">${showExp(best.U,1)}</div>`;
+  accept(text,'goed');
+ }else{
+  const miss=best.cm.map(u=>u.disp).join(' ');
+  $('#fb').innerHTML=`<div class="res no">Nog niet goed (${pct}%)</div>
+  <div class="exp">${showExp(best.U,1)}</div>
+  <div class="legend">Groen = gezegd · blauw golf = gezegd, andere volgorde · rood = verplicht maar gemist${miss?': <b>'+esc(miss)+'</b>':''} · oranje = gemist, minder belangrijk</div>
+  <div class="note">Jij zei: “${esc(text)}”. Spraakherkenning hoort soms iets verkeerd.</div>
+  <div class="btns"><button id="anyway">Toch goed rekenen</button></div>`;
+  $('#anyway').onclick=()=>accept(text,'zelf goed gerekend');
+ }
+}
+function retryPend(){const s=cur();if(!pend||!s)return;if(pend.kind==='sq'&&sqA===s.sq){const t=pend.text;pend=null;check(t)}else if(pend.kind==='id'){const t=pend.text;pend=null;accept(t,'goed')}}
+function accept(text,how){const s=cur();if(!s)return;pend=null;addLog('p',text,how);stats.n++;idx++;running&&setTimeout(advance,700)}
+function done(){
+ running=false;micUI();lamp(null);
+ $('#status').textContent='Oefening klaar';$('#lbl').textContent='Klaar!';
+ $('#tip').innerHTML=`<span class="sum">${stats.first} van ${stats.n} calls in één keer goed.</span>`;
+ $('#fb').innerHTML='<div class="btns"><button id="redo">Nog een keer, met nieuwe waarden</button></div>';$('#redo').onclick=start;
+}
+function start(){
+ try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+ prepSpeech();
+ hush();if(listening&&dict)dict.stop().catch(()=>{});listening=false;
+ DIFF=$('#lvl').value;
+ const les=+$('#les').value,n=+$('#oef').value;x=EX[les][n-1];
+ const c=les<=2?buildL12(x,les===2):buildX(x);
+ steps=c.S;idx=0;stats={n:0,first:0};running=true;checked=true;pend=null;
+ $('#sit').textContent=sitText(x);$('#extra').textContent=c.notes.join(' ');
+ $('#log').innerHTML='';
+ comA=pickR(['118.000','119.700','124.300','122.500']);comS=comA;sqA='2000';sqS='7000';radioUI();
+ try{localStorage.setItem('rt-pick',les+':'+n+':'+DIFF)}catch(e){}
+ advance();
+}
+function fillOef(){const les=$('#les').value;$('#oef').innerHTML=EX[les].map((e,i)=>`<option value="${i+1}">${i+1}. ${esc(e.cs)} · ${esc(FLD[e.f].n)}${e.to?' → '+esc(e.to):''}</option>`).join('')}
+const LVLN={easy:'Makkelijk: geen verrassingen, ruime controle, volgorde maakt niet uit, tips zichtbaar.',normal:'Normaal: af en toe verrassingen (nieuwe ATIS, verkeer, hold position, go-around), tips zichtbaar.',hard:'Moeilijk: veel verrassingen, strenge controle in de juiste volgorde, geen tips en geen ondertitels.'};
+function lvlUI(){$('#lvlnote').textContent=LVLN[$('#lvl').value];$('#subs').checked=$('#lvl').value!=='hard';document.querySelectorAll('#log li.a .t').forEach(t=>t.classList.toggle('hid',!$('#subs').checked))}
+
+$('#les').onchange=fillOef;$('#lvl').onchange=lvlUI;$('#go').onclick=start;
+$('#mic').onclick=micClick;$('#mic2').onclick=micClick;
+$('#chk').onclick=()=>check($('#txt').value);
+$('#txt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(autoT);lastAuto=$('#txt').value.trim();check($('#txt').value)}};
+$('#txt').oninput=autoCheck;
+$('#anew').onclick=()=>{if(!cur())return;$('#fb').innerHTML='';$('#txt').value='';pend=null;if(!dict){$('#txt').focus();return}if(listening){buf='';partial='';checked=false;try{dict.restart()}catch(e){}$('#live').textContent='Opnieuw… begin maar'}else startDict()};
+$('#rep').onclick=()=>{if(lastATC){hush();say(lastATC)}};
+$('#hint').onclick=()=>{const s=cur();if(!s)return;$('#fb').innerHTML=`<div class="note">Zo kan het (vetgedrukt = verplicht). Station: ${esc(s.st[0])} op ${esc(s.st[1])}${s.sq?`, transponder ${esc(s.sq)}`:''}.</div><div class="exp">${showExp(parseExp(s.alts[0]),0)}</div>`};
+$('#skip').onclick=()=>{const s=cur();if(!s)return;addLog('p','(overgeslagen) '+s.alts[0].replace(/[\[\]]/g,''),'overgeslagen');stats.n++;idx++;advance()};
+$('#subs').onchange=()=>document.querySelectorAll('#log li.a .t').forEach(t=>t.classList.toggle('hid',!$('#subs').checked));
+$('#comSw').onclick=swapCom;$('#sqSw').onclick=swapSq;
+$('#comS').onchange=takeComS;$('#comS').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();swapCom()}};
+$('#sqS').oninput=()=>{$('#sqS').value=$('#sqS').value.replace(/[^0-7]/g,'').slice(0,4)};
+$('#sqS').onchange=takeSqS;$('#sqS').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();swapSq()}};
+$('#ident').onclick=()=>{identAt=Date.now();const b=$('#ident');b.classList.add('on');setTimeout(()=>b.classList.remove('on'),1500);if(pend&&pend.kind==='id')retryPend()};
+$('#voice').onchange=()=>{try{localStorage.setItem('rt-voice',$('#voice').value)}catch(e){}hush();say('Rotterdam Tower, wind two four zero degrees, eight knots, runway two four, cleared for take-off')};
+document.addEventListener('keydown',e=>{if(e.key===' '&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();micClick()}});
+if('speechSynthesis' in window){try{speechSynthesis.onvoiceschanged=fillVoices}catch(e){}}
+fillVoices();
+const barRO=new ResizeObserver(()=>document.documentElement.style.setProperty('--bh',$('#bar').offsetHeight+'px'));barRO.observe($('#bar'));
+
+try{const v=(localStorage.getItem('rt-pick')||'').split(':');if(v[0]&&EX[v[0]]){$('#les').value=v[0];fillOef();$('#oef').value=v[1];if(v[2])$('#lvl').value=v[2]}else fillOef()}catch(e){fillOef()}
+lvlUI();radioUI();
+
+/* ---- Whisper spraakherkenning (op het apparaat) ---- */
+const W={pipe:null,loading:null,model:'',stream:null,mr:null,chunks:[],vac:null,vad:null,cb:{}};
+const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+function setModelStatus(t){$('#cap').textContent=t;if(dict===undefined)$('#miclbl').textContent=t}
+async function loadModel(){
+ const M=$('#model').value;
+ if(W.pipe&&W.model===M)return W.pipe;
+ if(W.loading&&W.model===M)return W.loading;
+ W.model=M;W.pipe=null;
+ W.loading=(async()=>{
+  setModelStatus('Spraakmodel laden…');
+  const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1');
+  T.env.allowLocalModels=false;
+  const files={};
+  const p=await T.pipeline('automatic-speech-recognition',M,{dtype:'q8',device:'wasm',progress_callback:d=>{
+   if(d.status==='progress'&&d.total){files[d.file]=[d.loaded,d.total];let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1]}setModelStatus(`Spraakmodel laden: ${Math.round(l/1e6)} van ${Math.round(t/1e6)} MB`)}}});
+  if(W.model!==M)return null;
+  W.pipe=p;return p})();
+ W.loading.catch(()=>{W.loading=null});
+ return W.loading;
+}
+async function transcribe(blob){
+ const ab=await blob.arrayBuffer();
+ const ac=new (window.AudioContext||window.webkitAudioContext)();
+ const b=await ac.decodeAudioData(ab);ac.close&&ac.close();
+ if(b.duration<0.3)return '';
+ const off=new OfflineAudioContext(1,Math.ceil(b.duration*16000),16000);
+ const src=off.createBufferSource();src.buffer=b;src.connect(off.destination);src.start();
+ const r=await off.startRendering();
+ const p=await loadModel();
+ const out=await p(r.getChannelData(0),{chunk_length_s:30});
+ return String(out&&out.text||'').replace(/\[[^\]]*\]|\([^)]*\)/g,'').trim();
+}
+function startVAD(){
+ const ac=W.vac;if(!ac||!W.stream)return;try{ac.resume&&ac.resume()}catch(e){}
+ const src=ac.createMediaStreamSource(W.stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);
+ const d=new Float32Array(an.fftSize);let spoke=false,quiet=0,last=performance.now();const t0=last;
+ const v={stop:false};W.vad=v;
+ const tick=()=>{if(v.stop)return;an.getFloatTimeDomainData(d);let s=0;for(const k of d)s+=k*k;const rms=Math.sqrt(s/d.length),now=performance.now();
+  if(rms>0.02){spoke=true;quiet=0}else if(spoke)quiet+=now-last;last=now;
+  if((spoke&&quiet>1300)||now-t0>25000){v.stop=true;if(listening)stopDict();return}
+  requestAnimationFrame(tick)};
+ tick();
+}
+function stopVAD(){if(W.vad)W.vad.stop=true;try{W.vac&&W.vac.close()}catch(e){}W.vac=null}
+function releaseMic(){try{W.stream&&W.stream.getTracks().forEach(t=>t.stop())}catch(e){}W.stream=null}
+function makeDict(){return{
+ onPartial(f){W.cb.p=f},onFinal(f){W.cb.f=f},onState(f){W.cb.s=f},
+ async start(){
+  W.vac=new (window.AudioContext||window.webkitAudioContext)();
+  W.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  W.chunks=[];W.mr=new MediaRecorder(W.stream);W.mr.ondataavailable=e=>{if(e.data&&e.data.size)W.chunks.push(e.data)};W.mr.start();
+  startVAD()},
+ async stop(){
+  if(!W.mr||W.mr.state==='inactive')return;
+  stopVAD();const fin=new Promise(r=>W.mr.onstop=r);W.mr.stop();await fin;releaseMic();
+  W.cb.p&&W.cb.p({text:'(even verwerken…)'});
+  let text='';try{text=await transcribe(new Blob(W.chunks,{type:W.mr.mimeType||'audio/mp4'}))}catch(e){text='';$('#cap').textContent='Fout bij herkennen: typ je zin'}
+  W.cb.p&&W.cb.p({text:''});if(text)W.cb.f&&W.cb.f({text})},
+ restart(){if(!W.mr)return;W.mr.onstop=null;W.mr.ondataavailable=null;try{W.mr.stop()}catch(e){}W.chunks=[];W.mr=new MediaRecorder(W.stream);W.mr.ondataavailable=e=>{if(e.data&&e.data.size)W.chunks.push(e.data)};W.mr.start()}
+}}
+function wireDict(d){d.onPartial(({text})=>{partial=text;liveTxt()});d.onFinal(({text})=>{buf+=' '+text;partial='';liveTxt()});}
+function prepSpeech(){
+ if(!canRec){dict=null;micUI();capNote();return}
+ if(dict&&W.pipe&&W.model===$('#model').value)return;
+ dict=undefined;micUI();
+ loadModel().then(p=>{if(!p)return;dict=makeDict();wireDict(dict);micUI();capNote()}).catch(e=>{dict=null;micUI();$('#cap').textContent='Spraakmodel kon niet laden: typ je zin'});
+}
+$('#model').onchange=()=>{try{localStorage.setItem('rt-model',$('#model').value)}catch(e){}if(running||W.pipe)prepSpeech()};
+try{const m=localStorage.getItem('rt-model');if(m)$('#model').value=m}catch(e){}
+const capNote=()=>{$('#cap').textContent=dict?'Spraakherkenning klaar (Whisper)':dict===null?(canRec?'Spraak niet beschikbaar: typ je zin':'Deze browser kan niet opnemen: typ je zin'):'Spraakmodel laden…';if(dict===null)$('#txt').placeholder='Typ je zin, of dicteer met je toetsenbord';};
+if(!canRec)dict=null;
+capNote();
+}
+</script>
+</body>
+</html>
