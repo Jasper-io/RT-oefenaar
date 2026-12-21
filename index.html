@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RT-oefenaar</title>
-<meta name="claude:search" content="Oefenpagina voor VFR-radiotelefonie (RT) met zes lessen: start-up, taxi en circuit, vertrek en FIS, aankomst, uitwijken en spoedoproep, CTR kruisen. De verkeersleider spreekt hardop, Whisper herkent je spraak op je eigen apparaat; je zet zelf radio en transponder (met standby en wisselknop), spreekt je call in en de pagina controleert hem. Ziet eruit als een vast radiopaneel boven een gesprekslog met een grote microfoonknop en een instelbaar niveau.">
+<meta name="claude:search" content="Oefenpagina voor VFR-radiotelefonie (RT) met zes lessen: start-up, taxi en circuit, vertrek en FIS, aankomst, uitwijken en spoedoproep, CTR kruisen. De verkeersleider spreekt hardop; je zet zelf radio en transponder (met standby en wisselknop), spreekt je call in en de pagina controleert hem. Ziet eruit als een vast radiopaneel boven een gesprekslog met een grote microfoonknop en een instelbaar niveau.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -152,11 +152,9 @@ h2{font-size:20px;font-weight:800;margin-bottom:10px}
     <p class="note" id="extra"></p>
     <p class="note">Zet je radio en transponder zelf: typ in het standby-veld en wissel met ⇄ of Enter. Op de verkeerde frequentie krijg je geen antwoord. QNH, wind, squawk en verkeer zijn verzonnen oefenwaarden. De taxiroutes van Rotterdam en Beek volgen de eAIP-kaarten (AIRAC 12-2026); bij de andere velden zegt de toren alleen "holding point runway".</p>
     <p class="note" id="lvlnote"></p>
-    <p class="note">Spraakherkenning: Whisper draait op je eigen apparaat. De eerste keer wordt het spraakmodel gedownload en daarna bewaard. Na ± 1,3 seconde stilte stopt de opname vanzelf.</p>
     <div class="opts">
       <label><input type="checkbox" id="subs" checked> Ondertitels verkeersleider</label>
       <label>Stem <select id="voice"><option value="">laden…</option></select></label>
-      <label>Spraakmodel <select id="model"><option value="Xenova/whisper-base.en">Nauwkeurig (± 75 MB)</option><option value="Xenova/whisper-tiny.en">Snel (± 40 MB)</option></select></label>
       <label>Tempo <select id="rate"><option value="1">Normaal</option><option value="0.85">Langzaam</option><option value="1.15">Snel</option></select></label>
     </div>
   </section>
@@ -602,7 +600,6 @@ const SPLIT={startup:['start','up'],takeoff:['take','off'],touchandgo:['touch','
 const MERGE=[[['x','ray'],'xray'],[['left','hand'],'lefthand'],[['right','hand'],'righthand'],[['q','n','h'],'qnh'],[['v','f','r'],'vfr'],[['will','co'],'wilco'],[['wil','co'],'wilco'],[['vacate','it'],'vacate'],[['vacate','ed'],'vacate'],[['hold','in'],'hold'],[['hold','ing'],'hold'],[['e','e','t'],'eet'],[['c','t','r'],'ctr'],[['p','o','b'],'pob'],[['t','r','a'],'tra'],[['t','s','a'],'tsa'],[['a','t','i','s'],'atis']];
 function normW(w){w=w.toLowerCase().replace(/[^a-z0-9]/g,'');if(!w||STOP.has(w))return null;w=SYN[w]||w;return STEM[w]||w}
 function normT(s){
- s=s.replace(/\bP\.?\s?H\s?-?\s?([A-Za-z]{3})\b/g,(m,a)=>' papa hotel '+[...a.toUpperCase()].map(k=>PH[k]).join(' ')+' ');
  s=s.toLowerCase().replace(/(\d),(\d{3})/g,'$1$2').replace(/\b(\d{3,5})\s*(feet|ft|foot)\b/g,(m,n)=>+n%100===0?' '+A(n)+' ':m).replace(/(\d)[.,](\d)/g,'$1 decimal $2').replace(/\d/g,d=>' '+DG[d]+' ').replace(/[-\/]/g,' ').replace(/[^a-z\s]/g,' ');
  let t=[];for(const w of s.split(/\s+/).filter(Boolean))t.push(...(SPLIT[w]||[w]));
  const o=[];for(let i=0;i<t.length;i++){let hit=0;for(const[m,r]of MERGE){if(m.every((x,j)=>t[i+j]===x)){o.push(r);i+=m.length-1;hit=1;break}}if(!hit)o.push(t[i])}
@@ -643,7 +640,7 @@ function vscore(v){let n=0;if(/en-GB/i.test(v.lang))n+=2;if(/male|george|ryan|ar
 function fillVoices(){
  try{bv='speechSynthesis' in window?speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)):[]}catch(e){bv=[]}
  const sel=$('#voice');let saved='';try{saved=localStorage.getItem('rt-voice')||''}catch(e){}
- const opts=bv.map(v=>`<option value="b:${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`);
+ const opts=bv.map(v=>`<option value="b:${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).concat(tts?CV.map(k=>`<option value="c:${k}">Claude-stem: ${k}</option>`):[]);
  if(!opts.length){sel.innerHTML='<option value="">standaard</option>';return}
  const keep=sel.value||saved;sel.innerHTML=opts.join('');
  if(keep&&[...sel.options].some(o=>o.value===keep)){sel.value=keep;return}
@@ -651,14 +648,16 @@ function fillVoices(){
 }
 function say(text){
  const rate=+$('#rate').value,v=$('#voice').value||'';
+ if(v.startsWith('c:')&&tts)return tts.speak(text,{voice:v.slice(2),language:'en',rate}).catch(()=>{});
  if('speechSynthesis' in window)return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const o=bv.find(k=>'b:'+k.name===v);if(o){u.voice=o;u.lang=o.lang}else u.lang='en-GB';u.rate=rate;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,25000)}catch(e){res()}});
+ if(tts)return tts.speak(text,{language:'en',rate}).catch(()=>{});
  return new Promise(r=>setTimeout(r,500));
 }
-function hush(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function hush(){try{tts&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function micUI(){
  const dis=!cur()||dict===undefined;
  for(const id of ['#mic','#mic2']){const m=$(id);m.classList.toggle('rec',listening);m.disabled=dis}
- $('#miclbl').textContent=dict===undefined?(running?'Spraakmodel laden…':'Druk eerst op Start'):!dict?'Tik hier, dan de microfoon op je toetsenbord':listening?'Luistert… druk om te stoppen':'Druk en spreek je call';
+ $('#miclbl').textContent=dict===undefined?'Spraak laden…':!dict?'Tik hier, dan de microfoon op je toetsenbord':listening?'Luistert… druk om te stoppen':'Druk en spreek je call';
  lamp(listening?'tx':null);
 }
 function startDict(){
@@ -732,8 +731,6 @@ function done(){
  $('#fb').innerHTML='<div class="btns"><button id="redo">Nog een keer, met nieuwe waarden</button></div>';$('#redo').onclick=start;
 }
 function start(){
- try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
- prepSpeech();
  hush();if(listening&&dict)dict.stop().catch(()=>{});listening=false;
  DIFF=$('#lvl').value;
  const les=+$('#les').value,n=+$('#oef').value;x=EX[les][n-1];
@@ -754,7 +751,7 @@ $('#mic').onclick=micClick;$('#mic2').onclick=micClick;
 $('#chk').onclick=()=>check($('#txt').value);
 $('#txt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(autoT);lastAuto=$('#txt').value.trim();check($('#txt').value)}};
 $('#txt').oninput=autoCheck;
-$('#anew').onclick=()=>{if(!cur())return;$('#fb').innerHTML='';$('#txt').value='';pend=null;if(!dict){$('#txt').focus();return}if(listening){buf='';partial='';checked=false;try{dict.restart()}catch(e){}$('#live').textContent='Opnieuw… begin maar'}else startDict()};
+$('#anew').onclick=()=>{if(!cur())return;$('#fb').innerHTML='';$('#txt').value='';pend=null;if(!dict){$('#txt').focus();return}if(listening){buf='';partial='';checked=false;$('#live').textContent='Opnieuw… begin maar'}else startDict()};
 $('#rep').onclick=()=>{if(lastATC){hush();say(lastATC)}};
 $('#hint').onclick=()=>{const s=cur();if(!s)return;$('#fb').innerHTML=`<div class="note">Zo kan het (vetgedrukt = verplicht). Station: ${esc(s.st[0])} op ${esc(s.st[1])}${s.sq?`, transponder ${esc(s.sq)}`:''}.</div><div class="exp">${showExp(parseExp(s.alts[0]),0)}</div>`};
 $('#skip').onclick=()=>{const s=cur();if(!s)return;addLog('p','(overgeslagen) '+s.alts[0].replace(/[\[\]]/g,''),'overgeslagen');stats.n++;idx++;advance()};
@@ -773,78 +770,15 @@ const barRO=new ResizeObserver(()=>document.documentElement.style.setProperty('-
 try{const v=(localStorage.getItem('rt-pick')||'').split(':');if(v[0]&&EX[v[0]]){$('#les').value=v[0];fillOef();$('#oef').value=v[1];if(v[2])$('#lvl').value=v[2]}else fillOef()}catch(e){fillOef()}
 lvlUI();radioUI();
 
-/* ---- Whisper spraakherkenning (op het apparaat) ---- */
-const W={pipe:null,loading:null,model:'',stream:null,mr:null,chunks:[],vac:null,vad:null,cb:{}};
-const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
-function setModelStatus(t){$('#cap').textContent=t;if(dict===undefined)$('#miclbl').textContent=t}
-async function loadModel(){
- const M=$('#model').value;
- if(W.pipe&&W.model===M)return W.pipe;
- if(W.loading&&W.model===M)return W.loading;
- W.model=M;W.pipe=null;
- W.loading=(async()=>{
-  setModelStatus('Spraakmodel laden…');
-  const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1');
-  T.env.allowLocalModels=false;
-  const files={};
-  const p=await T.pipeline('automatic-speech-recognition',M,{dtype:'q8',device:'wasm',progress_callback:d=>{
-   if(d.status==='progress'&&d.total){files[d.file]=[d.loaded,d.total];let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1]}setModelStatus(`Spraakmodel laden: ${Math.round(l/1e6)} van ${Math.round(t/1e6)} MB`)}}});
-  if(W.model!==M)return null;
-  W.pipe=p;return p})();
- W.loading.catch(()=>{W.loading=null});
- return W.loading;
-}
-async function transcribe(blob){
- const ab=await blob.arrayBuffer();
- const ac=new (window.AudioContext||window.webkitAudioContext)();
- const b=await ac.decodeAudioData(ab);ac.close&&ac.close();
- if(b.duration<0.3)return '';
- const off=new OfflineAudioContext(1,Math.ceil(b.duration*16000),16000);
- const src=off.createBufferSource();src.buffer=b;src.connect(off.destination);src.start();
- const r=await off.startRendering();
- const p=await loadModel();
- const out=await p(r.getChannelData(0),{chunk_length_s:30});
- return String(out&&out.text||'').replace(/\[[^\]]*\]|\([^)]*\)/g,'').trim();
-}
-function startVAD(){
- const ac=W.vac;if(!ac||!W.stream)return;try{ac.resume&&ac.resume()}catch(e){}
- const src=ac.createMediaStreamSource(W.stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);
- const d=new Float32Array(an.fftSize);let spoke=false,quiet=0,last=performance.now();const t0=last;
- const v={stop:false};W.vad=v;
- const tick=()=>{if(v.stop)return;an.getFloatTimeDomainData(d);let s=0;for(const k of d)s+=k*k;const rms=Math.sqrt(s/d.length),now=performance.now();
-  if(rms>0.02){spoke=true;quiet=0}else if(spoke)quiet+=now-last;last=now;
-  if((spoke&&quiet>1300)||now-t0>25000){v.stop=true;if(listening)stopDict();return}
-  requestAnimationFrame(tick)};
- tick();
-}
-function stopVAD(){if(W.vad)W.vad.stop=true;try{W.vac&&W.vac.close()}catch(e){}W.vac=null}
-function releaseMic(){try{W.stream&&W.stream.getTracks().forEach(t=>t.stop())}catch(e){}W.stream=null}
-function makeDict(){return{
- onPartial(f){W.cb.p=f},onFinal(f){W.cb.f=f},onState(f){W.cb.s=f},
- async start(){
-  W.vac=new (window.AudioContext||window.webkitAudioContext)();
-  W.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
-  W.chunks=[];W.mr=new MediaRecorder(W.stream);W.mr.ondataavailable=e=>{if(e.data&&e.data.size)W.chunks.push(e.data)};W.mr.start();
-  startVAD()},
- async stop(){
-  if(!W.mr||W.mr.state==='inactive')return;
-  stopVAD();const fin=new Promise(r=>W.mr.onstop=r);W.mr.stop();await fin;releaseMic();
-  W.cb.p&&W.cb.p({text:'(even verwerken…)'});
-  let text='';try{text=await transcribe(new Blob(W.chunks,{type:W.mr.mimeType||'audio/mp4'}))}catch(e){text='';$('#cap').textContent='Fout bij herkennen: typ je zin'}
-  W.cb.p&&W.cb.p({text:''});if(text)W.cb.f&&W.cb.f({text})},
- restart(){if(!W.mr)return;W.mr.onstop=null;W.mr.ondataavailable=null;try{W.mr.stop()}catch(e){}W.chunks=[];W.mr=new MediaRecorder(W.stream);W.mr.ondataavailable=e=>{if(e.data&&e.data.size)W.chunks.push(e.data)};W.mr.start()}
-}}
-function wireDict(d){d.onPartial(({text})=>{partial=text;liveTxt()});d.onFinal(({text})=>{buf+=' '+text;partial='';liveTxt()});}
-function prepSpeech(){
- if(!canRec){dict=null;micUI();capNote();return}
- if(dict&&W.pipe&&W.model===$('#model').value)return;
- dict=undefined;micUI();
- loadModel().then(p=>{if(!p)return;dict=makeDict();wireDict(dict);micUI();capNote()}).catch(e=>{dict=null;micUI();$('#cap').textContent='Spraakmodel kon niet laden: typ je zin'});
-}
-$('#model').onchange=()=>{try{localStorage.setItem('rt-model',$('#model').value)}catch(e){}if(running||W.pipe)prepSpeech()};
-try{const m=localStorage.getItem('rt-model');if(m)$('#model').value=m}catch(e){}
-const capNote=()=>{$('#cap').textContent=dict?'Spraakherkenning klaar (Whisper)':dict===null?(canRec?'Spraak niet beschikbaar: typ je zin':'Deze browser kan niet opnemen: typ je zin'):'Spraakmodel laden…';if(dict===null)$('#txt').placeholder='Typ je zin, of dicteer met je toetsenbord';};
-if(!canRec)dict=null;
+const capNote=()=>{$('#cap').textContent=dict?'Spraakherkenning aan':dict===null?'Dicteer via je toetsenbord':'Spraak laden…';if(dict===null)$('#txt').placeholder='Tik hier en dicteer met de microfoon van je toetsenbord';};
+if(window.claude&&claude.use){
+ claude.use('dictation').then(d=>{dict=d||null;if(d){
+  d.onPartial(({text})=>{partial=text;liveTxt()});
+  d.onFinal(({text})=>{buf+=' '+text;partial='';liveTxt()});
+  d.onState(({state})=>{if(state==='listening'){listening=true;micUI()}else if(state==='idle'){const was=listening;listening=false;micUI();if(was)setTimeout(finishDict,200)}});
+ }micUI();capNote()}).catch(()=>{dict=null;micUI();capNote()});
+ claude.use('tts').then(t=>{tts=t||null;fillVoices()}).catch(()=>{tts=null});
+}else{dict=null;micUI();capNote()}
 capNote();
 }
 </script>
